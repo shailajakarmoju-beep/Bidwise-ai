@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIDWISE AI — Procurement Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F8; --panel:#FFFFFF; --panel-2:#F8F9FB; --line:#DEE2E9; --text:#141A24; --text-dim:#5B6472; --text-faint:#8B93A0;
+  --accent:#0E7C7B; --accent-soft:#0E7C7B22; --pass:#177A4C; --pass-soft:#177A4C1A; --warn:#8A5A00; --warn-soft:#8A5A0018;
+  --review:#A32B1F; --review-soft:#A32B1F16; --unavail:#6B7280; --unavail-soft:#6B72801A; --shadow:0 1px 2px rgba(20,26,36,.06),0 8px 24px rgba(20,26,36,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1219; --panel:#141B26; --panel-2:#101620; --line:#26303F; --text:#E9EDF3; --text-dim:#9AA5B4; --text-faint:#6B7686;
+    --accent:#5FD3C4; --accent-soft:#5FD3C426; --pass:#3FCC8E; --pass-soft:#3FCC8E1E; --warn:#F2B84B; --warn-soft:#F2B84B1E;
+    --review:#F0665A; --review-soft:#F0665A1E; --unavail:#7C8898; --unavail-soft:#7C88981E; --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1219; --panel:#141B26; --panel-2:#101620; --line:#26303F; --text:#E9EDF3; --text-dim:#9AA5B4; --text-faint:#6B7686;
+  --accent:#5FD3C4; --accent-soft:#5FD3C426; --pass:#3FCC8E; --pass-soft:#3FCC8E1E; --warn:#F2B84B; --warn-soft:#F2B84B1E;
+  --review:#F0665A; --review-soft:#F0665A1E; --unavail:#7C8898; --unavail-soft:#7C88981E; --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+html{transition:background-color .3s ease;}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; line-height:1.45; overflow-x:hidden; transition:background-color .3s ease,color .3s ease;}
+h1,h2,h3,.display{font-family:'Space Grotesk',system-ui,sans-serif;}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;}
+a{color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;}
+.scrollx{overflow-x:auto;}
+
+#app{min-height:100vh;display:flex;flex-direction:column;}
+
+/* ---- topbar ---- */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);}
+.brand{display:flex;align-items:center;gap:9px;font-family:'Space Grotesk';font-weight:700;font-size:17px;letter-spacing:.2px;cursor:pointer;flex-shrink:0;}
+.brand .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#2C5B6B);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;}
+.brand small{font-weight:500;color:var(--text-faint);font-size:11px;margin-left:2px;}
+.searchbox{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;color:var(--text-dim);font-size:13px;}
+.searchbox input{border:0;background:transparent;outline:0;color:var(--text);font-size:13px;width:100%;}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--panel-2);font-size:12.5px;color:var(--text-dim);white-space:nowrap;}
+.pill b{color:var(--text);font-weight:600;}
+.iconbtn{position:relative;width:33px;height:33px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-dim);}
+.iconbtn:hover{background:var(--line);}
+.badge-dot{position:absolute;top:-4px;right:-4px;background:var(--review);color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 3px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:13px;font-weight:600;transition:.12s;}
+.btn:hover{border-color:var(--text-faint);}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#06201F;}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-ghost{background:transparent;border-color:transparent;}
+.btn-ghost:hover{background:var(--panel-2);}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+
+/* dropdown panel for notifications */
+.dropdown{position:absolute;top:44px;right:0;width:320px;max-height:400px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:60;}
+.dropdown-head{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px;display:flex;justify-content:space-between;align-items:center;}
+.notif-item{padding:11px 14px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer;}
+.notif-item:hover{background:var(--panel-2);}
+.notif-item .t{font-weight:600;margin-bottom:2px;}
+.notif-item .d{color:var(--text-faint);font-size:11px;}
+.notif-empty{padding:24px 14px;text-align:center;color:var(--text-faint);font-size:12.5px;}
+
+/* ---- layout ---- */
+.body-row{display:flex;flex:1;min-height:0;}
+.rail{width:222px;flex-shrink:0;border-right:1px solid var(--line);background:var(--panel);padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.rail-section{margin:12px 8px 6px;font-size:10.5px;color:var(--text-faint);font-weight:600;letter-spacing:.03em;}
+.rail-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;font-size:13px;color:var(--text-dim);font-weight:500;}
+.rail-item .ico{width:17px;text-align:center;font-size:14px;}
+.rail-item:hover{background:var(--panel-2);color:var(--text);}
+.rail-item.active{background:var(--accent-soft);color:var(--accent);font-weight:700;}
+.rail-scenario{margin-top:auto;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font-size:11.5px;}
+.rail-scenario .sc-name{font-weight:700;font-size:12.5px;margin-bottom:2px;}
+.rail-scenario .sc-id{color:var(--text-faint);}
+
+.main{flex:1;min-width:0;padding:22px 26px 60px;overflow-y:auto;}
+.container{max-width:1180px;margin:0 auto;}
+
+/* ---- generic ---- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;}
+.grid{display:grid;gap:14px;}
+.g2{grid-template-columns:1fr 1fr;}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr 1fr;}}
+.section-title{font-size:20px;font-weight:700;margin:0 0 4px;}
+.section-sub{color:var(--text-dim);font-size:13.5px;margin:0 0 18px;}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.01em;}
+.chip-pass{background:var(--pass-soft);color:var(--pass);}
+.chip-warn{background:var(--warn-soft);color:var(--warn);}
+.chip-review{background:var(--review-soft);color:var(--review);}
+.chip-unavail{background:var(--unavail-soft);color:var(--unavail);}
+.statdot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto;}
+.tab{padding:9px 13px;font-size:13px;font-weight:600;color:var(--text-faint);border-bottom:2px solid transparent;white-space:nowrap;}
+.tab.active{color:var(--accent);border-color:var(--accent);}
+.tab:hover{color:var(--text);}
+.hr{height:1px;background:var(--line);border:0;margin:14px 0;}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line);}
+.kv:last-child{border:0;}
+.kv .k{color:var(--text-faint);}
+.kv .v{font-weight:600;text-align:right;}
+.empty{text-align:center;padding:50px 20px;color:var(--text-faint);}
+.empty .big{font-size:34px;margin-bottom:10px;}
+.toast-wrap{position:fixed;bottom:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;padding:11px 15px;font-size:12.5px;max-width:300px;animation:slideIn .18s ease-out;}
+.toast b{display:block;margin-bottom:1px;font-size:12.5px;}
+@keyframes slideIn{from{transform:translateY(8px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(8,12,18,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px);}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;max-height:86vh;overflow:auto;box-shadow:var(--shadow);}
+.modal.wide{max-width:920px;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2;}
+.modal-head h3{margin:0;font-size:16px;}
+.modal-body{padding:20px;}
+.xbtn{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);color:var(--text-dim);font-size:14px;}
+
+/* home */
+.hero{padding:38px 0 26px;}
+.hero h1{font-size:clamp(30px,4vw,42px);margin:0 0 12px;font-weight:700;letter-spacing:-.01em;max-width:720px;}
+.hero p{color:var(--text-dim);font-size:15.5px;max-width:600px;margin:0 0 22px;}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.sector-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px;}
+@media(max-width:900px){.sector-grid{grid-template-columns:repeat(2,1fr);}}
+.sector-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;cursor:pointer;transition:.12s;}
+.sector-card:hover{border-color:var(--accent);transform:translateY(-1px);}
+.sector-card .ic{font-size:24px;margin-bottom:8px;}
+.sector-card .nm{font-weight:700;font-size:13.5px;margin-bottom:3px;}
+.sector-card .ds{font-size:11.5px;color:var(--text-faint);}
+.sector-card .tag{display:inline-block;margin-top:8px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.tag-ready{background:var(--pass-soft);color:var(--pass);}
+.tag-soon{background:var(--unavail-soft);color:var(--unavail);}
+
+/* compliance matrix */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;color:var(--text-faint);font-weight:600;font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+tr.rowbtn{cursor:pointer;}
+tr.rowbtn:hover td{background:var(--panel-2);}
+.reqlabel{font-weight:600;}
+.reqsub{color:var(--text-faint);font-size:11.5px;margin-top:2px;}
+.conf-bar{display:inline-flex;align-items:center;gap:6px;}
+.conf-track{width:52px;height:5px;border-radius:3px;background:var(--line);overflow:hidden;}
+.conf-fill{height:100%;border-radius:3px;background:var(--accent);}
+.filterbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.fchip{padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:var(--panel-2);font-size:12px;font-weight:600;color:var(--text-dim);}
+.fchip.active{background:var(--accent);color:#06201F;border-color:var(--accent);}
+
+/* risk cards */
+.risk-card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:10px;cursor:pointer;background:var(--panel);}
+.risk-card:hover{border-color:var(--accent);}
+.risk-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:6px;}
+.risk-title{font-weight:700;font-size:14px;}
+.risk-why{color:var(--text-dim);font-size:12.5px;}
+
+/* copilot */
+.chatwrap{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:420px;border:1px solid var(--line);border-radius:13px;background:var(--panel);overflow:hidden;}
+.chatlog{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.msg{max-width:80%;padding:10px 13px;border-radius:12px;font-size:13.5px;line-height:1.5;}
+.msg.user{align-self:flex-end;background:var(--accent);color:#06201F;border-bottom-right-radius:3px;}
+.msg.bot{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line);border-bottom-left-radius:3px;}
+.msg.bot .src{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;color:var(--text-faint);}
+.quick-actions{display:flex;gap:7px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);}
+.qa-btn{font-size:11.5px;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--panel-2);color:var(--text-dim);font-weight:600;}
+.qa-btn:hover{border-color:var(--accent);color:var(--accent);}
+.chat-input{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);}
+.chat-input input{flex:1;border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:10px 12px;color:var(--text);font-size:13.5px;outline:0;}
+.chat-input input:focus{border-color:var(--accent);}
+.mic{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text-dim);flex-shrink:0;}
+.mic.live{background:var(--review-soft);color:var(--review);border-color:var(--review);}
+
+/* simulator */
+.sim-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);}
+.sim-row:last-child{border:0;}
+.switch{position:relative;width:40px;height:22px;border-radius:20px;background:var(--line);flex-shrink:0;border:0;}
+.switch.on{background:var(--accent);}
+.switch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;}
+.switch.on .knob{left:20px;}
+.sim-banner{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;margin-bottom:16px;letter-spacing:.02em;}
+.bignum{font-size:40px;font-weight:700;font-family:'Space Grotesk';}
+.deltaup{color:var(--pass);font-weight:700;font-size:14px;}
+
+/* stepper */
+.stepper{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;}
+.step{flex:1;min-width:118px;border:1px solid var(--line);border-radius:11px;padding:12px;cursor:pointer;background:var(--panel);}
+.step.done{border-color:var(--pass);background:var(--pass-soft);}
+.step.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+.step .n{font-size:10px;color:var(--text-faint);font-weight:700;}
+.step .l{font-size:12.5px;font-weight:700;margin-top:3px;}
+.step .m{font-size:10.5px;color:var(--text-faint);margin-top:5px;}
+
+/* progress list (upload) */
+.plist{display:flex;flex-direction:column;gap:0;margin:16px 0;}
+.pitem{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13px;color:var(--text-faint);}
+.pitem.active{color:var(--text);font-weight:600;}
+.pitem.done{color:var(--pass);}
+.pitem .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.pitem.done .dot{background:var(--pass);border-color:var(--pass);color:#06201F;}
+.pitem.active .dot{border-color:var(--accent);}
+.spin{width:8px;height:8px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+.dropzone{border:2px dashed var(--line);border-radius:13px;padding:34px 20px;text-align:center;color:var(--text-faint);font-size:13px;margin-bottom:14px;}
+.dropzone .big{font-size:26px;margin-bottom:8px;}
+
+/* doc viewer */
+.docpage{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:13px;line-height:1.7;color:var(--text-dim);min-height:140px;}
+.docpage mark{background:var(--warn-soft);color:var(--text);border-bottom:2px solid var(--warn);padding:0 2px;border-radius:2px;}
+.pagebar{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap;}
+.pagebtn{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:var(--panel-2);font-size:12px;color:var(--text-dim);}
+.pagebtn.active{background:var(--accent);color:#06201F;border-color:var(--accent);}
+
+/* gov bars */
+.gbar-row{display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:12.5px;}
+.gbar-row .lbl{width:120px;flex-shrink:0;color:var(--text-dim);}
+.gbar-track{flex:1;height:9px;background:var(--line);border-radius:5px;overflow:hidden;}
+.gbar-fill{height:100%;border-radius:5px;}
+.gbar-row .val{width:34px;text-align:right;font-weight:700;flex-shrink:0;}
+
+.textarea{width:100%;border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:10px 12px;color:var(--text);font-size:13px;font-family:inherit;resize:vertical;min-height:80px;outline:0;}
+.textarea:focus{border-color:var(--accent);}
+.label{font-size:11.5px;font-weight:700;color:var(--text-faint);letter-spacing:.02em;margin-bottom:6px;display:block;}
+.field{margin-bottom:14px;}
+.input{width:100%;border:1px solid var(--line);background:var(--panel-2);border-radius:9px;padding:9px 11px;color:var(--text);font-size:13px;outline:0;}
+.input:focus{border-color:var(--accent);}
+
+.plan-card{border:1px solid var(--line);border-radius:13px;padding:18px;position:relative;}
+.plan-card.current{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+.plan-card .price{font-size:26px;font-weight:700;font-family:'Space Grotesk';margin:8px 0;}
+.plan-card ul{list-style:none;padding:0;margin:12px 0;font-size:12.5px;color:var(--text-dim);display:flex;flex-direction:column;gap:6px;}
+.plan-card .curtag{position:absolute;top:-9px;right:14px;background:var(--accent);color:#06201F;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;}
+
+.audit-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12.5px;}
+.audit-row .time{color:var(--text-faint);white-space:nowrap;font-family:'JetBrains Mono';font-size:11px;padding-top:1px;}
+.audit-row .dsc b{font-weight:700;}
+
+.mobilebar{display:none;}
+@media(max-width:840px){
+  .rail{display:none;}
+  .searchbox{display:none;}
+  .g2,.g3,.g4{grid-template-columns:1fr;}
+  .sector-grid{grid-template-columns:1fr 1fr;}
+  .main{padding:16px 14px 60px;}
+}
+.kbd{font-family:'JetBrains Mono';font-size:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--text-faint);}
+
+/* =========================================================================
+   Motion system — entrance animations, hover/press micro-interactions,
+   and smooth transitions layered on top of the existing components.
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
+}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes popIn{0%{opacity:0;transform:scale(.94) translateY(6px);}100%{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.85);}to{opacity:1;transform:scale(1);}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:translateX(0);}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+@keyframes shimmer{0%{background-position:-200px 0;}100%{background-position:calc(200px + 100%) 0;}}
+@keyframes softPulse{0%,100%{box-shadow:0 0 0 0 var(--accent-soft);}50%{box-shadow:0 0 0 5px transparent;}}
+@keyframes barGrow{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+
+/* base transitions on interactive elements */
+.btn,.iconbtn,.pill,.tab,.rail-item,.sector-card,.card,.risk-card,.plan-card,.fchip,.chip,.step,.xbtn,.qa-btn,.pagebtn,.switch,.switch .knob{
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .16s ease,box-shadow .2s ease,filter .16s ease;
+}
+.btn:active,.iconbtn:active,.qa-btn:active,.pagebtn:active,.xbtn:active{transform:scale(.95);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 14px -4px var(--accent-soft);}
+.rail-item{transform:translateX(0);}
+.rail-item:hover{transform:translateX(2px);}
+.tab{transition:color .18s ease,border-color .2s ease;}
+.fchip:hover{border-color:var(--text-faint);transform:translateY(-1px);}
+.fchip.active{animation:popIn .25s ease both;}
+
+/* entrance animations for repeated content blocks */
+.sector-grid .sector-card{animation:fadeInUp .38s cubic-bezier(.22,.68,0,1.01) both;}
+.sector-grid .sector-card:nth-child(1){animation-delay:.02s;} .sector-grid .sector-card:nth-child(2){animation-delay:.06s;}
+.sector-grid .sector-card:nth-child(3){animation-delay:.1s;} .sector-grid .sector-card:nth-child(4){animation-delay:.14s;}
+.sector-grid .sector-card:nth-child(5){animation-delay:.18s;} .sector-grid .sector-card:nth-child(6){animation-delay:.22s;}
+.sector-grid .sector-card:nth-child(7){animation-delay:.26s;} .sector-grid .sector-card:nth-child(8){animation-delay:.3s;}
+.sector-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.sector-card:hover .ic{animation:softPulse 1.2s ease-in-out infinite;}
+
+.grid.g2>.card,.grid.g3>.card,.grid.g4>.card{animation:fadeInUp .32s ease both;}
+.grid.g2>.card:nth-child(2),.grid.g3>.card:nth-child(2),.grid.g4>.card:nth-child(2){animation-delay:.05s;}
+.grid.g3>.card:nth-child(3),.grid.g4>.card:nth-child(3){animation-delay:.1s;}
+.grid.g4>.card:nth-child(4){animation-delay:.15s;}
+.card:hover{box-shadow:var(--shadow);}
+
+.risk-card{animation:fadeInUp .32s ease both;}
+.risk-card:nth-child(1){animation-delay:0s;} .risk-card:nth-child(2){animation-delay:.05s;}
+.risk-card:nth-child(3){animation-delay:.1s;} .risk-card:nth-child(4){animation-delay:.15s;}
+.risk-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+
+.step{animation:fadeInUp .3s ease both;}
+.step:nth-child(1){animation-delay:0s;} .step:nth-child(2){animation-delay:.04s;} .step:nth-child(3){animation-delay:.08s;}
+.step:nth-child(4){animation-delay:.12s;} .step:nth-child(5){animation-delay:.16s;} .step:nth-child(6){animation-delay:.2s;}
+.step.active{box-shadow:0 0 0 2px var(--accent-soft);}
+.step:hover{transform:translateY(-2px);}
+
+table tbody tr{animation:fadeIn .3s ease both;}
+tr.rowbtn:hover td{transform:translateX(1px);}
+.conf-fill{transition:width .5s cubic-bezier(.22,.68,0,1.01);}
+.gbar-fill{transform-origin:left;animation:barGrow .6s cubic-bezier(.22,.68,0,1.01) both;transition:width .4s ease;}
+
+.chatlog .msg{animation:slideInRight .28s cubic-bezier(.22,.68,0,1.01) both;}
+.chatlog .msg.bot{animation-name:slideInLeft;}
+.mic.live{animation:softPulse 1.1s ease-in-out infinite;}
+.qa-btn:hover{transform:translateY(-1px);}
+
+.pitem{animation:fadeInUp .28s ease both;}
+.pitem:nth-child(1){animation-delay:0s;} .pitem:nth-child(2){animation-delay:.05s;} .pitem:nth-child(3){animation-delay:.1s;}
+.pitem:nth-child(4){animation-delay:.15s;} .pitem:nth-child(5){animation-delay:.2s;} .pitem:nth-child(6){animation-delay:.25s;}
+.pitem:nth-child(7){animation-delay:.3s;}
+.pitem.done .dot{transition:background-color .25s ease,border-color .25s ease;animation:scaleIn .3s ease both;}
+
+.audit-row{animation:fadeIn .25s ease both;}
+.plan-card{animation:fadeInUp .32s ease both;}
+.plan-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+
+/* modal + dropdown entrances */
+.modal-bg{animation:fadeIn .18s ease both;}
+.modal{animation:popIn .24s cubic-bezier(.22,.68,0,1.01) both;}
+.dropdown{animation:popIn .18s cubic-bezier(.22,.68,0,1.01) both;transform-origin:top right;}
+.docpage mark{transition:background-color .2s ease;}
+
+/* bignum + progress polish */
+.bignum{animation:fadeInUp .3s ease both;}
+.deltaup{animation:fadeInUp .3s ease both;}
+
+/* switch + toggle */
+.switch{transition:background-color .22s ease;}
+.switch .knob{transition:left .2s cubic-bezier(.22,.68,0,1.01);}
+
+/* skeleton shimmer for loading spinner rows */
+.spin{will-change:transform;}
+
+/* sim banner subtle attention */
+.sim-banner{animation:fadeIn .3s ease both;}
+
+/* hero entrance */
+.hero h1,.hero p,.hero-actions{animation:fadeInUp .4s cubic-bezier(.22,.68,0,1.01) both;}
+.hero p{animation-delay:.05s;}
+.hero-actions{animation-delay:.1s;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* =========================================================================
+   BIDWISE AI — Demo Intelligence Engine
+   Single-file interactive prototype. All "analysis" is a deterministic,
+   clearly-labeled demo engine over seeded synthetic procurement data —
+   built so the UI/data contracts can later point at a real LLM/OCR/RAG
+   backend without changing this layer.
+   ========================================================================= */
+
+/* ---------------- Seeded scenario data ---------------- */
+const SECTORS = [
+  {id:'it', icon:'💻', name:'IT & Electronics', ready:true},
+  {id:'health', icon:'🏥', name:'Healthcare', ready:true},
+  {id:'electrical', icon:'⚡', name:'Electrical', ready:true},
+  {id:'lab', icon:'🧪', name:'Laboratory', ready:true},
+  {id:'auto', icon:'🚗', name:'Automotive', ready:true},
+  {id:'industrial', icon:'🏭', name:'Industrial', ready:true},
+  {id:'construction', icon:'🏗', name:'Construction', ready:true},
+  {id:'networking', icon:'🌐', name:'Networking', ready:true},
+];
+
+function doc(id,name,type,pages){ return {id,name,type,pages,text:{},hl:{}}; }
+
+const SCENARIOS = {
+  it: {
+    id:'it', sector:'IT & Electronics', icon:'💻',
+    title:'Laptop Procurement', procId:'RFP-2026-0142',
+    baseline:78, riskLevel:'Moderate',
+    summary:'Enterprise laptop refresh for 1,200 field units — technical proposal cross-checked against manufacturer datasheet, certification and warranty documents.',
+    documents:[
+      Object.assign(doc('d1','Procurement Requirement Document','Requirement Spec',5),{
+        text:{3:'Section 4.2 — Logistics: Successful bidder must deliver all units within 30 calendar days of purchase order issuance. Partial shipments require prior written approval.'},
+        hl:{3:'deliver all units within 30 calendar days'}}),
+      Object.assign(doc('d2','Bidder Technical Proposal','Technical Proposal',6),{
+        text:{2:'Configuration Summary: Processor Intel Core i7, Memory 16GB DDR5 (configurable up to 32GB), Storage 512GB NVMe SSD, Display 14" FHD.'},
+        hl:{2:'Memory 16GB DDR5'}}),
+      Object.assign(doc('d3','Commercial Proposal','Commercial Offer',3),{
+        text:{1:'Delivery commitment: 21 calendar days from PO date, FOB destination.',2:'Extended warranty coverage offered at 3 years on-site, parts and labor included, per commercial terms sheet section 6.'},
+        hl:{1:'21 calendar days',2:'3 years on-site'}}),
+      Object.assign(doc('d4','ISO / CE Certificate','Certificate',1),{
+        text:{1:'Certificate of Conformity — ISO 9001:2015 / CE Marking. Issued: 14 Mar 2023. Valid until: 13 Mar 2025.'},
+        hl:{1:'Valid until: 13 Mar 2025'}}),
+      Object.assign(doc('d5','Warranty Document','Warranty Terms',2),{
+        text:{1:'Standard Manufacturer Warranty: 1 year limited hardware warranty from date of shipment. On-site service available in select regions.'},
+        hl:{1:'1 year limited hardware warranty'}}),
+      Object.assign(doc('d6','Manufacturer Datasheet','Datasheet',2),{
+        text:{1:'Model XT-14 Business Series. Base configuration: 8GB RAM (soldered), upgradeable via CTO option to 16GB or 32GB.'},
+        hl:{1:'Base configuration: 8GB RAM'}}),
+    ],
+    requirements:[
+      {id:'r1',label:'RAM Capacity',need:'≥ 16 GB',docId:'d2',page:2,cross:{docId:'d6',page:1},status:'review',confidence:94,rule:'RULE-IT-RAM-01',
+        interp:'Technical proposal states 16GB DDR5, but the manufacturer datasheet lists 8GB as the base configuration with 16GB only available as a configure-to-order upgrade. The proposal does not confirm the CTO option was selected for this bid.'},
+      {id:'r2',label:'SSD Storage',need:'≥ 512 GB',docId:'d2',page:2,status:'pass',confidence:98,rule:'RULE-IT-STORAGE-01',
+        interp:'512GB NVMe SSD is explicitly stated in the technical proposal and is consistent with standard configuration for this model line.'},
+      {id:'r3',label:'Warranty Period',need:'≥ 3 years',docId:'d5',page:1,cross:{docId:'d3',page:2},status:'review',confidence:91,rule:'RULE-IT-WARRANTY-01',
+        interp:'The commercial proposal commits to 3 years on-site warranty, but the manufacturer warranty document filed with the bid states only 1 year limited hardware warranty. This contradiction needs reconciliation before award.'},
+      {id:'r4',label:'Certification',need:'Valid ISO/CE certification',docId:'d4',page:1,status:'warning',confidence:62,rule:'RULE-IT-CERT-01',
+        interp:'A valid-format ISO 9001 / CE certificate was submitted, but its stated expiry (13 Mar 2025) is prior to the procurement evaluation date. An updated certificate should be requested.'},
+      {id:'r5',label:'Delivery Timeline',need:'≤ 30 days',docId:'d3',page:1,cross:{docId:'d1',page:3},status:'pass',confidence:97,rule:'RULE-IT-DELIVERY-01',
+        interp:'Commercial proposal commits to 21-day delivery, which is within the 30-day requirement stated in the procurement document.'},
+      {id:'r6',label:'Currency Terms',need:'Pricing currency clearly stated',docId:'d3',page:1,status:'unavailable',confidence:48,rule:'RULE-IT-COMM-02',
+        interp:'The commercial proposal references unit pricing but does not explicitly state the settlement currency. Confidence is low because the extraction relies on an ambiguous line item rather than a clear currency declaration.'},
+    ],
+    risks:[
+      {id:'k1',title:'Potential Specification Conflict — RAM Configuration',reqId:'r1',confidence:94,
+        why:'Technical proposal (16GB) conflicts with manufacturer base datasheet (8GB) for the same model reference.',
+        rec:'Request written confirmation from the manufacturer of the exact configuration quoted for this bid.'},
+      {id:'k2',title:'Warranty Term Contradiction',reqId:'r3',confidence:91,
+        why:'Commercial proposal promises 3-year on-site warranty; the filed warranty document only covers 1 year.',
+        rec:'Request an amended warranty document or written clarification reconciling the two terms.'},
+      {id:'k3',title:'Certificate Expired at Evaluation Date',reqId:'r4',confidence:62,
+        why:'Submitted ISO/CE certificate expired approximately 7 months before the evaluation window opened.',
+        rec:'Request a renewed certificate before proceeding to award.'},
+    ],
+    sim:[
+      {id:'s1',reqId:'r1',label:'Manufacturer confirms 16GB configuration in writing',delta:8},
+      {id:'s2',reqId:'r3',label:'Bidder submits amended 3-year warranty document',delta:10},
+      {id:'s3',reqId:'r4',label:'Bidder submits renewed ISO/CE certificate',delta:8},
+    ],
+    bidB:{name:'Bid B — Alternate Vendor',compliance:65,risk:'High',price:'$1,140,000',missing:3,notes:'Lower unit price but two unresolved certification gaps and no on-site warranty clause.'},
+    price:'$1,020,000',
+  },
+
+  health: {
+    id:'health', sector:'Healthcare', icon:'🏥',
+    title:'Hospital Patient Monitor Procurement', procId:'RFP-2026-0287',
+    baseline:71, riskLevel:'Moderate–High',
+    summary:'Ward-wide patient monitor replacement (40 units) — clinical specification cross-checked against manufacturer datasheet, medical certification and calibration records.',
+    documents:[
+      Object.assign(doc('d1','Clinical Requirement Document','Requirement Spec',4),{
+        text:{2:'Section 3 — Monitoring Parameters: Units must provide continuous ECG (3/5-lead) and SpO₂ monitoring with alarm thresholds configurable per patient acuity.'},
+        hl:{2:'continuous ECG (3/5-lead) and SpO₂ monitoring'}}),
+      Object.assign(doc('d2','Bidder Technical Proposal','Technical Proposal',5),{
+        text:{2:'Monitoring: 5-lead ECG with arrhythmia detection. SpO₂ via reusable finger sensor, accuracy per manufacturer spec sheet (see attached).',3:'Display: 12.1" color TFT touchscreen, adjustable brightness.'},
+        hl:{2:'SpO₂ via reusable finger sensor, accuracy per manufacturer spec sheet'}}),
+      Object.assign(doc('d3','Manufacturer Datasheet','Datasheet',2),{
+        text:{1:'SpO₂ Module: Masimo SET technology. Accuracy: ±2% (70–100% SpO₂ range, no motion). Display: 12.1" TFT, 800 nits.'},
+        hl:{1:'Accuracy: ±2% (70–100% SpO₂ range, no motion)'}}),
+      Object.assign(doc('d4','Medical Certification (CE-MDR)','Certificate',1),{
+        text:{1:'CE Marking under MDR 2017/745, Class IIa medical device. Notified Body 0123. Certificate active, next surveillance audit due Q3 2026.'},
+        hl:{1:'Certificate active, next surveillance audit due Q3 2026'}}),
+      Object.assign(doc('d5','Calibration Certificate','Calibration Record',1),{
+        text:{1:'Factory calibration certificate for SpO₂ / ECG modules. Calibration date: 02 Jan 2024. Recommended recalibration interval: 12 months.'},
+        hl:{1:'Recommended recalibration interval: 12 months'}}),
+      Object.assign(doc('d6','Warranty Document','Warranty Terms',1),{
+        text:{1:'Warranty: 2 years comprehensive coverage including battery and sensors, extendable to 3 years at additional cost.'},
+        hl:{1:'2 years comprehensive coverage'}}),
+    ],
+    requirements:[
+      {id:'r1',label:'ECG Monitoring',need:'Continuous 3/5-lead ECG',docId:'d2',page:2,status:'pass',confidence:96,rule:'RULE-HC-ECG-01',
+        interp:'5-lead ECG with arrhythmia detection is explicitly confirmed and exceeds the minimum 3-lead requirement.'},
+      {id:'r2',label:'SpO₂ Monitoring',need:'Continuous SpO₂ with stated accuracy',docId:'d2',page:2,cross:{docId:'d3',page:1},status:'review',confidence:70,rule:'RULE-HC-SPO2-01',
+        interp:'The technical proposal defers accuracy to "manufacturer spec sheet" rather than stating it directly. The datasheet accuracy figure (±2%) is only valid under no-motion conditions, which is not addressed for ward use.'},
+      {id:'r3',label:'Display Specification',need:'≥ 12" color display',docId:'d2',page:3,status:'pass',confidence:93,rule:'RULE-HC-DISP-01',
+        interp:'12.1" color TFT touchscreen meets the minimum display size requirement.'},
+      {id:'r4',label:'Warranty Period',need:'≥ 3 years',docId:'d6',page:1,status:'review',confidence:88,rule:'RULE-HC-WARR-01',
+        interp:'Base warranty offered is 2 years; the 3-year requirement is only met via a paid extension that is not confirmed as included in this bid.'},
+      {id:'r5',label:'Medical Certification',need:'Valid CE-MDR / equivalent certification',docId:'d4',page:1,cross:{docId:'d5',page:1},status:'warning',confidence:58,rule:'RULE-HC-CERT-01',
+        interp:'CE-MDR certificate is active, but the calibration certificate is dated over 12 months before the evaluation date against a stated 12-month recalibration interval — evidence of current calibration status is missing.'},
+      {id:'r6',label:'Display Brightness',need:'Readable under clinical lighting',docId:'d2',page:3,status:'unavailable',confidence:45,rule:'RULE-HC-DISP-02',
+        interp:'Proposal mentions "adjustable brightness" without a nit value; datasheet brightness (800 nits) is not explicitly cross-referenced to this bid line, so confidence is low.'},
+    ],
+    risks:[
+      {id:'k1',title:'Calibration Certificate Expired Relative to Evaluation',reqId:'r5',confidence:58,
+        why:'Calibration dated Jan 2024 against a 12-month interval means validity likely lapsed before this evaluation window.',
+        rec:'Request current calibration evidence dated within the last 12 months.'},
+      {id:'k2',title:'SpO₂ Accuracy Specification Unclear',reqId:'r2',confidence:70,
+        why:'Proposal does not state SpO₂ accuracy directly; datasheet figure is conditional on no-motion use, atypical for ward monitoring.',
+        rec:'Request accuracy figures under motion conditions relevant to ward deployment.'},
+      {id:'k3',title:'Warranty Mismatch',reqId:'r4',confidence:88,
+        why:'Bid includes 2-year base warranty; 3-year requirement depends on an unconfirmed paid extension.',
+        rec:'Request written confirmation that the 3-year extension is included at the quoted price.'},
+    ],
+    sim:[
+      {id:'s1',reqId:'r5',label:'Bidder submits current calibration certificate',delta:9},
+      {id:'s2',reqId:'r2',label:'Manufacturer confirms motion-condition SpO₂ accuracy',delta:7},
+      {id:'s3',reqId:'r4',label:'Bidder confirms 3-year warranty included at quoted price',delta:8},
+    ],
+    bidB:{name:'Bid B — Alternate Vendor',compliance:60,risk:'High',price:'$612,000',missing:4,notes:'Meets ECG/SpO₂ specs but certification is for a prior device revision, requiring legal review.'},
+    price:'$548,000',
+  },
+
+  electrical: {
+    id:'electrical', sector:'Electrical', icon:'⚡',
+    title:'Industrial Transformer Procurement', procId:'RFP-2026-0355',
+    baseline:84, riskLevel:'Low–Moderate',
+    summary:'Substation upgrade — 500 kVA distribution transformer package cross-checked against manufacturer datasheet, safety certification and warranty terms.',
+    documents:[
+      Object.assign(doc('d1','Procurement Requirement Document','Requirement Spec',4),{
+        text:{2:'Section 2 — Electrical Ratings: Rated capacity 500 kVA, primary voltage 11kV, secondary voltage 433V, minimum efficiency 98.5% at 75% load, IEC 60076 safety compliance required.'},
+        hl:{2:'minimum efficiency 98.5% at 75% load'}}),
+      Object.assign(doc('d2','Bidder Technical Proposal','Technical Proposal',5),{
+        text:{2:'Rated capacity: 500 kVA. Voltage class: 11/0.433 kV. Efficiency: 98.6% typical at rated load, cooling ONAN.'},
+        hl:{2:'Voltage class: 11/0.433 kV'}}),
+      Object.assign(doc('d3','Manufacturer Datasheet','Datasheet',2),{
+        text:{1:'Model DT-500. Efficiency at 75% load: 97.8%. Cooling: ONAN (natural), optional ONAF upgrade available.'},
+        hl:{1:'Efficiency at 75% load: 97.8%'}}),
+      Object.assign(doc('d4','Safety Certificate','Certificate',1),{
+        text:{1:'Type test report referenced but certificate document not included in submission package.'},
+        hl:{1:'certificate document not included in submission package'}}),
+      Object.assign(doc('d5','Warranty Document','Warranty Terms',1),{
+        text:{1:'Warranty: 5 years from commissioning date, covering core, windings and tap changer.'},
+        hl:{1:'5 years from commissioning date'}}),
+    ],
+    requirements:[
+      {id:'r1',label:'Rated Capacity',need:'500 kVA',docId:'d2',page:2,status:'pass',confidence:95,rule:'RULE-EL-CAP-01',
+        interp:'500 kVA rated capacity is confirmed and matches the requirement exactly.'},
+      {id:'r2',label:'Efficiency',need:'≥ 98.5% at 75% load',docId:'d2',page:2,cross:{docId:'d3',page:1},status:'review',confidence:90,rule:'RULE-EL-EFF-01',
+        interp:'Technical proposal states 98.6% "typical at rated load" (not the specified 75% load point), while the manufacturer datasheet states 97.8% at exactly the 75% load point required — the two figures are not measured at the same operating point and the datasheet value falls short.'},
+      {id:'r3',label:'Voltage Rating',need:'11kV / 433V',docId:'d2',page:2,status:'warning',confidence:66,rule:'RULE-EL-VOLT-01',
+        interp:'Proposal states "11/0.433 kV" which is consistent with the requirement, but the phrasing does not explicitly confirm tolerance class (±5% tap range), which the requirement document implies is needed for grid compliance.'},
+      {id:'r4',label:'Safety Certification',need:'IEC 60076 compliance certificate',docId:'d4',page:1,status:'review',confidence:55,rule:'RULE-EL-CERT-01',
+        interp:'The bid references a type test report but the actual IEC 60076 certificate document is missing from the submission package.'},
+      {id:'r5',label:'Warranty Period',need:'≥ 5 years',docId:'d5',page:1,status:'pass',confidence:92,rule:'RULE-EL-WARR-01',
+        interp:'5-year warranty covering core, windings and tap changer meets the requirement.'},
+      {id:'r6',label:'Cooling Method',need:'Confirmed cooling classification',docId:'d3',page:1,status:'unavailable',confidence:40,rule:'RULE-EL-COOL-01',
+        interp:'ONAN is stated as base cooling with an optional ONAF upgrade, but the bid does not confirm which configuration is being offered at the quoted price.'},
+    ],
+    risks:[
+      {id:'k1',title:'Efficiency Value Inconsistent Across Documents',reqId:'r2',confidence:90,
+        why:'Proposal (98.6%) and datasheet (97.8%) report efficiency at different load points, and the datasheet figure at the required 75% load point misses the requirement.',
+        rec:'Request efficiency test report at the exact 75% load point specified in the RFP.'},
+      {id:'k2',title:'Safety Certificate Missing from Package',reqId:'r4',confidence:55,
+        why:'IEC 60076 certificate is referenced but not included; only a type test report reference is present.',
+        rec:'Request the certificate document before proceeding to technical clearance.'},
+      {id:'k3',title:'Voltage Tolerance Phrasing Ambiguous',reqId:'r3',confidence:66,
+        why:'Voltage class is stated but tap-range tolerance is not explicitly confirmed.',
+        rec:'Request written confirmation of tap-changer tolerance range.'},
+    ],
+    sim:[
+      {id:'s1',reqId:'r2',label:'Bidder submits efficiency test report at 75% load',delta:9},
+      {id:'s2',reqId:'r4',label:'Bidder submits IEC 60076 certificate',delta:9},
+      {id:'s3',reqId:'r3',label:'Bidder confirms tap tolerance range in writing',delta:6},
+    ],
+    bidB:{name:'Bid B — Alternate Vendor',compliance:73,risk:'Moderate',price:'$186,000',missing:2,notes:'Cheaper option but efficiency figure is self-reported with no datasheet cross-reference at all.'},
+    price:'$214,000',
+  },
+
+  lab: {
+    id:'lab', sector:'Laboratory', icon:'🧪',
+    title:'Laboratory Analytical Equipment Procurement', procId:'RFP-2026-0410',
+    baseline:68, riskLevel:'Moderate–High',
+    summary:'Analytical balance & spectrophotometer package for the QC laboratory — specification cross-checked against calibration and compliance certificates.',
+    documents:[
+      Object.assign(doc('d1','Procurement Requirement Document','Requirement Spec',3),{
+        text:{2:'Section 3 — Performance: Measurement accuracy ±0.1% of reading across the stated operating range. ISO/IEC 17025 accredited calibration required at handover.'},
+        hl:{2:'Measurement accuracy ±0.1% of reading'}}),
+      Object.assign(doc('d2','Bidder Technical Proposal','Technical Proposal',4),{
+        text:{2:'Accuracy: within manufacturer tolerance, see attached datasheet. Operating range: 0.1mg to 220g. Calibration to be arranged post-delivery.'},
+        hl:{2:'Calibration to be arranged post-delivery'}}),
+      Object.assign(doc('d3','Calibration Certificate','Calibration Record',1),{
+        text:{1:'No calibration certificate included in the submitted bid package at time of evaluation.'},
+        hl:{1:'No calibration certificate included'}}),
+      Object.assign(doc('d4','Compliance Certificate (ISO 17025)','Certificate',1),{
+        text:{1:'ISO/IEC 17025 accreditation certificate for the manufacturer\'s calibration laboratory, scope and expiry not legible in scanned copy provided.'},
+        hl:{1:'scope and expiry not legible in scanned copy'}}),
+      Object.assign(doc('d5','Warranty Document','Warranty Terms',1),{
+        text:{1:'Warranty: 2 years parts and labor, on-site service within 48 hours for critical faults.'},
+        hl:{1:'2 years parts and labor'}}),
+    ],
+    requirements:[
+      {id:'r1',label:'Measurement Accuracy',need:'±0.1% of reading',docId:'d2',page:2,cross:{docId:'d3',page:1},status:'review',confidence:72,rule:'RULE-LB-ACC-01',
+        interp:'Proposal defers accuracy to the manufacturer datasheet rather than stating the figure directly, and no calibration evidence is present to verify it as delivered.'},
+      {id:'r2',label:'Calibration Certificate',need:'Valid at handover',docId:'d3',page:1,status:'review',confidence:50,rule:'RULE-LB-CAL-01',
+        interp:'No calibration certificate was included in the bid package. This is required evidence and cannot be treated as pass without it.'},
+      {id:'r3',label:'Warranty Period',need:'≥ 2 years',docId:'d5',page:1,status:'pass',confidence:94,rule:'RULE-LB-WARR-01',
+        interp:'2 years parts and labor with 48-hour on-site response meets the minimum requirement.'},
+      {id:'r4',label:'Compliance Certificate',need:'ISO/IEC 17025 accreditation',docId:'d4',page:1,status:'warning',confidence:60,rule:'RULE-LB-CERT-01',
+        interp:'A certificate was submitted but scope and expiry date are not legible in the scanned copy, so current validity cannot be confirmed.'},
+      {id:'r5',label:'Operating Range',need:'0.1mg – 220g',docId:'d2',page:2,status:'pass',confidence:91,rule:'RULE-LB-RANGE-01',
+        interp:'Stated operating range of 0.1mg to 220g meets the requirement.'},
+      {id:'r6',label:'Environmental Conditions',need:'Operating temp/humidity range stated',docId:'d2',page:2,status:'unavailable',confidence:42,rule:'RULE-LB-ENV-01',
+        interp:'Proposal does not detail operating temperature or humidity tolerances for the lab environment, so this cannot be evaluated with confidence.'},
+    ],
+    risks:[
+      {id:'k1',title:'Calibration Evidence Missing',reqId:'r2',confidence:50,
+        why:'No calibration certificate is present anywhere in the submitted bid package.',
+        rec:'Request calibration certificate before equipment is accepted at handover.'},
+      {id:'k2',title:'Accuracy Specification Not Independently Stated',reqId:'r1',confidence:72,
+        why:'Bid defers accuracy claim to manufacturer literature rather than a verified figure tied to this specific unit.',
+        rec:'Request accuracy verification tied to the serial number of the unit to be delivered.'},
+      {id:'k3',title:'Compliance Certificate Not Legible',reqId:'r4',confidence:60,
+        why:'Scope and expiry date of the ISO 17025 certificate cannot be read in the scanned copy provided.',
+        rec:'Request a clear, current copy of the accreditation certificate.'},
+    ],
+    sim:[
+      {id:'s1',reqId:'r2',label:'Bidder submits calibration certificate',delta:10},
+      {id:'s2',reqId:'r4',label:'Bidder submits legible, current ISO 17025 certificate',delta:8},
+      {id:'s3',reqId:'r1',label:'Bidder provides unit-specific accuracy verification',delta:6},
+    ],
+    bidB:{name:'Bid B — Alternate Vendor',compliance:74,risk:'Moderate',price:'$92,500',missing:1,notes:'Includes calibration certificate but warranty is only 1 year against the 2-year requirement.'},
+    price:'$104,000',
+  },
+
+  auto: {
+    id:'auto', sector:'Automotive', icon:'🚗',
+    title:'Municipal Fleet Vehicle Procurement', procId:'RFP-2026-0512',
+    baseline:75, riskLevel:'Moderate',
+    summary:'Light commercial fleet refresh (48 units) — technical proposal cross-checked against manufacturer datasheet, emission certification and warranty terms.',
+    documents:[
+      Object.assign(doc('d1','Procurement Requirement Document','Requirement Spec',4),{
+        text:{2:'Section 2 — Powertrain & Emissions: Vehicles must comply with BS6 / Euro 6 emission norms and achieve minimum fuel efficiency of 15 km/l (combined cycle). 5-star crash safety rating required.'},
+        hl:{2:'minimum fuel efficiency of 15 km/l'}}),
+      Object.assign(doc('d2','Bidder Technical Proposal','Technical Proposal',5),{
+        text:{2:'Engine: 1.5L turbo-diesel, BS6 compliant. Fuel efficiency: 16.8 km/l as per ARAI certification. Safety: 5-star Global NCAP rating.',3:'Delivery: fleet to be delivered in 3 batches over 60 days from purchase order.'},
+        hl:{2:'Fuel efficiency: 16.8 km/l as per ARAI certification'}}),
+      Object.assign(doc('d3','Manufacturer Datasheet','Datasheet',2),{
+        text:{1:'Model FL-500. Certified fuel efficiency (ARAI test cycle): 14.2 km/l combined. Emission standard: BS6 Phase 2.'},
+        hl:{1:'Certified fuel efficiency (ARAI test cycle): 14.2 km/l combined'}}),
+      Object.assign(doc('d4','Emission Compliance Certificate','Certificate',1),{
+        text:{1:'BS6 Phase 2 Type Approval Certificate. Issued by testing agency. Valid for model variant FL-500, issued 05 Nov 2023.'},
+        hl:{1:'Valid for model variant FL-500'}}),
+      Object.assign(doc('d5','Warranty Document','Warranty Terms',1),{
+        text:{1:'Standard warranty: 3 years / 100,000 km, whichever is earlier, covering engine and drivetrain.'},
+        hl:{1:'3 years / 100,000 km'}}),
+      Object.assign(doc('d6','Commercial Proposal','Commercial Offer',2),{
+        text:{1:'Delivery commitment: first batch within 45 days of PO, remaining batches within 90 days.',2:'Extended roadside assistance included for 2 years.'},
+        hl:{1:'first batch within 45 days of PO'}}),
+    ],
+    requirements:[
+      {id:'r1',label:'Fuel Efficiency',need:'≥ 15 km/l combined',docId:'d2',page:2,cross:{docId:'d3',page:1},status:'review',confidence:88,rule:'RULE-AU-FE-01',
+        interp:'Technical proposal claims 16.8 km/l via ARAI certification, but the manufacturer datasheet for the same model lists 14.2 km/l combined — below the 15 km/l requirement. The discrepancy between the two ARAI-referenced figures needs reconciliation.'},
+      {id:'r2',label:'Emission Standard',need:'BS6 / Euro 6 compliant',docId:'d4',page:1,status:'pass',confidence:95,rule:'RULE-AU-EMIS-01',
+        interp:'BS6 Phase 2 type approval certificate is valid and matches the specific model variant quoted in this bid.'},
+      {id:'r3',label:'Safety Rating',need:'5-star crash rating',docId:'d2',page:2,status:'pass',confidence:90,rule:'RULE-AU-SAFE-01',
+        interp:'5-star Global NCAP rating is explicitly stated and consistent with the requirement.'},
+      {id:'r4',label:'Warranty Period',need:'≥ 3 years / 100,000 km',docId:'d5',page:1,status:'pass',confidence:93,rule:'RULE-AU-WARR-01',
+        interp:'3 years / 100,000 km warranty meets the minimum requirement stated in the RFP.'},
+      {id:'r5',label:'Delivery Timeline',need:'Fleet delivered within 60 days',docId:'d6',page:1,cross:{docId:'d2',page:3},status:'warning',confidence:64,rule:'RULE-AU-DEL-01',
+        interp:'Technical proposal commits to delivery over 60 days, but the commercial proposal states remaining batches complete within 90 days — the two documents disagree on the delivery window for the same fleet.'},
+      {id:'r6',label:'Spare Parts / Service Network',need:'Authorized service centers within region confirmed',docId:'d2',page:3,status:'unavailable',confidence:44,rule:'RULE-AU-SVC-01',
+        interp:'Neither the technical nor commercial proposal lists confirmed authorized service center locations for the deployment region, so service network coverage cannot be verified.'},
+    ],
+    risks:[
+      {id:'k1',title:'Fuel Efficiency Figures Conflict Across Documents',reqId:'r1',confidence:88,
+        why:'Proposal (16.8 km/l) and manufacturer datasheet (14.2 km/l) disagree for the same model under the same test cycle, and the datasheet value misses the requirement.',
+        rec:'Request the underlying ARAI test certificate referenced by the technical proposal for independent verification.'},
+      {id:'k2',title:'Delivery Timeline Inconsistent Between Proposals',reqId:'r5',confidence:64,
+        why:'Technical proposal promises 60-day delivery; commercial proposal extends the final batch to 90 days.',
+        rec:'Request a single, reconciled delivery schedule signed by the bidder.'},
+      {id:'k3',title:'Service Network Coverage Unconfirmed',reqId:'r6',confidence:44,
+        why:'No authorized service center list has been submitted for the fleet deployment region.',
+        rec:'Request a list of authorized service centers covering the deployment region before award.'},
+    ],
+    sim:[
+      {id:'s1',reqId:'r1',label:'Bidder submits independent ARAI test certificate confirming ≥15 km/l',delta:9},
+      {id:'s2',reqId:'r5',label:'Bidder reconciles delivery schedule to a single committed timeline',delta:6},
+      {id:'s3',reqId:'r6',label:'Bidder submits authorized service center list for the region',delta:7},
+    ],
+    bidB:{name:'Bid B — Alternate Vendor',compliance:68,risk:'Moderate',price:'$1,860,000',missing:3,notes:'Slightly lower price but fuel efficiency is self-reported with no ARAI certificate attached at all.'},
+    price:'$2,040,000',
+  },
+
+  industrial: {
+    id:'industrial', sector:'Industrial', icon:'🏭',
+    title:'Industrial Air Compressor Procurement', procId:'RFP-2026-0623',
+    baseline:70, riskLevel:'Moderate',
+    summary:'Plant-wide rotary screw compressor package (6 units) — technical proposal cross-checked against manufacturer datasheet, safety certification and maintenance terms.',
+    documents:[
+      Object.assign(doc('d1','Procurement Requirement Document','Requirement Spec',4),{
+        text:{2:'Section 2 — Performance: Free air delivery ≥ 7.5 m³/min at 7 bar, motor rating ≤ 55kW, sound pressure level ≤ 75 dB(A) at 1m, CE / ISO 12100 safety compliance required.'},
+        hl:{2:'sound pressure level ≤ 75 dB(A) at 1m'}}),
+      Object.assign(doc('d2','Bidder Technical Proposal','Technical Proposal',5),{
+        text:{2:'Free air delivery: 7.8 m³/min at 7 bar. Motor: 55kW IE3 premium efficiency. Noise level: within manufacturer specification (see datasheet).'},
+        hl:{2:'Noise level: within manufacturer specification (see datasheet)'}}),
+      Object.assign(doc('d3','Manufacturer Datasheet','Datasheet',2),{
+        text:{1:'Model RS-75. Free air delivery: 7.6 m³/min at 7 bar. Sound pressure level: 78 dB(A) at 1m, measured per ISO 2151.'},
+        hl:{1:'Sound pressure level: 78 dB(A) at 1m'}}),
+      Object.assign(doc('d4','Safety Certificate','Certificate',1),{
+        text:{1:'CE Declaration of Conformity referencing ISO 12100 and ISO 4414 for pneumatic systems. Certificate covers base model RS-75 without the optional variable-speed drive fitted in this bid.'},
+        hl:{1:'without the optional variable-speed drive fitted in this bid'}}),
+      Object.assign(doc('d5','Warranty & Maintenance Document','Warranty Terms',1),{
+        text:{1:'Warranty: 2 years or 8,000 running hours, whichever comes first. Scheduled maintenance kit included for first service interval only.'},
+        hl:{1:'2 years or 8,000 running hours'}}),
+    ],
+    requirements:[
+      {id:'r1',label:'Free Air Delivery',need:'≥ 7.5 m³/min at 7 bar',docId:'d2',page:2,status:'pass',confidence:96,rule:'RULE-IN-FAD-01',
+        interp:'7.8 m³/min at 7 bar exceeds the minimum free air delivery requirement.'},
+      {id:'r2',label:'Noise Level',need:'≤ 75 dB(A) at 1m',docId:'d2',page:2,cross:{docId:'d3',page:1},status:'review',confidence:82,rule:'RULE-IN-NOISE-01',
+        interp:'Technical proposal defers noise level to the manufacturer datasheet, which states 78 dB(A) at 1m — 3 dB above the 75 dB(A) ceiling required by the RFP.'},
+      {id:'r3',label:'Motor Rating',need:'≤ 55kW, IE3 or better',docId:'d2',page:2,status:'pass',confidence:92,rule:'RULE-IN-MOTOR-01',
+        interp:'55kW IE3 premium efficiency motor meets the requirement exactly.'},
+      {id:'r4',label:'Safety Certification',need:'CE / ISO 12100 compliance for the exact configuration quoted',docId:'d4',page:1,status:'warning',confidence:57,rule:'RULE-IN-CERT-01',
+        interp:'The submitted CE certificate covers the base model without the variable-speed drive option that is included in this bid — the certified configuration does not match the quoted configuration.'},
+      {id:'r5',label:'Warranty Period',need:'≥ 2 years or 8,000 hours',docId:'d5',page:1,status:'pass',confidence:90,rule:'RULE-IN-WARR-01',
+        interp:'2 years or 8,000 running hours meets the minimum requirement.'},
+      {id:'r6',label:'Spare Parts / Maintenance Coverage',need:'Maintenance coverage for full warranty period',docId:'d5',page:1,status:'unavailable',confidence:46,rule:'RULE-IN-MAINT-01',
+        interp:'The maintenance kit is confirmed only for the first scheduled service interval; coverage for the remainder of the 2-year warranty period is not addressed in the submitted documents.'},
+    ],
+    risks:[
+      {id:'k1',title:'Noise Level Exceeds Requirement',reqId:'r2',confidence:82,
+        why:'Manufacturer datasheet states 78 dB(A) at 1m against a required ceiling of 75 dB(A), and the proposal does not independently confirm a lower figure.',
+        rec:'Request acoustic test data specific to the unit configuration being supplied, or confirmation of an enclosure option that brings noise within limits.'},
+      {id:'k2',title:'Safety Certificate Does Not Match Quoted Configuration',reqId:'r4',confidence:57,
+        why:'CE certificate is issued for the base model; the bid includes an optional variable-speed drive not covered by that certificate.',
+        rec:'Request an updated CE declaration covering the variable-speed drive configuration.'},
+      {id:'k3',title:'Maintenance Coverage Gap After First Service',reqId:'r6',confidence:46,
+        why:'Maintenance kit is only guaranteed for the first scheduled service, leaving the remaining warranty period unaddressed.',
+        rec:'Request written confirmation of maintenance kit coverage for the full warranty period.'},
+    ],
+    sim:[
+      {id:'s1',reqId:'r2',label:'Bidder provides acoustic test data or enclosure option meeting 75 dB(A)',delta:8},
+      {id:'s2',reqId:'r4',label:'Bidder submits CE certificate covering the variable-speed drive configuration',delta:9},
+      {id:'s3',reqId:'r6',label:'Bidder confirms maintenance kit coverage for full warranty period',delta:5},
+    ],
+    bidB:{name:'Bid B — Alternate Vendor',compliance:71,risk:'Moderate',price:'$268,000',missing:2,notes:'Meets noise requirement directly but motor efficiency class is one tier below IE3.'},
+    price:'$296,500',
+  },
+
+  construction: {
+    id:'construction', sector:'Construction', icon:'🏗',
+    title:'Construction Excavator Procurement', procId:'RFP-2026-0734',
+    baseline:66, riskLevel:'Moderate–High',
+    summary:'Mid-size hydraulic excavator package (4 units) for municipal infrastructure works — specification cross-checked against manufacturer datasheet, emissions certification and warranty terms.',
+    documents:[
+      Object.assign(doc('d1','Procurement Requirement Document','Requirement Spec',4),{
+        text:{2:'Section 2 — Machine Specification: Operating weight 20–22 tonnes, engine power ≥ 120kW, bucket capacity ≥ 1.0 m³, Stage V / Tier 4 Final emission compliance required, minimum 3-year structural warranty.'},
+        hl:{2:'Stage V / Tier 4 Final emission compliance required'}}),
+      Object.assign(doc('d2','Bidder Technical Proposal','Technical Proposal',6),{
+        text:{2:'Operating weight: 21.2 tonnes. Engine: 125kW, meets Stage V emission standard. Bucket capacity: 1.1 m³ standard bucket.',3:'Structural warranty: 5 years on boom, arm and main structure; hydraulics and electricals covered for 2 years.'},
+        hl:{2:'Engine: 125kW, meets Stage V emission standard'}}),
+      Object.assign(doc('d3','Manufacturer Datasheet','Datasheet',3),{
+        text:{1:'Model EX-210. Engine emission certification: Stage IV. Optional Stage V upgrade kit available at additional cost, not standard fitment.'},
+        hl:{1:'Optional Stage V upgrade kit available at additional cost, not standard fitment'}}),
+      Object.assign(doc('d4','Emission Compliance Certificate','Certificate',1),{
+        text:{1:'Certificate not included in the submitted bid package for the specific engine variant referenced in the technical proposal.'},
+        hl:{1:'Certificate not included in the submitted bid package'}}),
+      Object.assign(doc('d5','Warranty Document','Warranty Terms',1),{
+        text:{1:'Manufacturer standard warranty: 2 years on structure and driveline; extended structural warranty to 5 years available as a paid option.'},
+        hl:{1:'extended structural warranty to 5 years available as a paid option'}}),
+    ],
+    requirements:[
+      {id:'r1',label:'Operating Weight',need:'20–22 tonnes',docId:'d2',page:2,status:'pass',confidence:94,rule:'RULE-CN-WT-01',
+        interp:'21.2 tonnes operating weight falls within the required range.'},
+      {id:'r2',label:'Engine Power',need:'≥ 120kW',docId:'d2',page:2,status:'pass',confidence:95,rule:'RULE-CN-PWR-01',
+        interp:'125kW engine power exceeds the minimum requirement.'},
+      {id:'r3',label:'Emission Compliance',need:'Stage V / Tier 4 Final',docId:'d2',page:2,cross:{docId:'d3',page:1},status:'review',confidence:85,rule:'RULE-CN-EMIS-01',
+        interp:'Technical proposal claims Stage V compliance, but the manufacturer datasheet lists the base engine as Stage IV with Stage V only available as a paid upgrade kit — it is unconfirmed whether the upgrade is included in this bid price.'},
+      {id:'r4',label:'Emission Certificate',need:'Valid certificate for the exact engine variant quoted',docId:'d4',page:1,status:'warning',confidence:50,rule:'RULE-CN-CERT-01',
+        interp:'No emission compliance certificate for the specific engine variant was included in the submission, so the Stage V claim cannot be independently verified.'},
+      {id:'r5',label:'Structural Warranty',need:'≥ 3 years',docId:'d2',page:3,cross:{docId:'d5',page:1},status:'review',confidence:72,rule:'RULE-CN-WARR-01',
+        interp:'Technical proposal states 5 years structural warranty as standard, but the separately filed warranty document shows the base warranty is 2 years with 5 years only available as a paid extension — the two documents are inconsistent on whether the extension is included.'},
+      {id:'r6',label:'Bucket Capacity',need:'≥ 1.0 m³',docId:'d2',page:2,status:'pass',confidence:90,rule:'RULE-CN-BUCKET-01',
+        interp:'1.1 m³ standard bucket capacity meets the requirement.'},
+    ],
+    risks:[
+      {id:'k1',title:'Emission Standard Claim Unverified',reqId:'r3',confidence:85,
+        why:'Base engine is certified Stage IV per the datasheet; Stage V requires an optional upgrade kit not confirmed as included in this bid.',
+        rec:'Request written confirmation that the Stage V upgrade kit is included in the quoted price, plus the corresponding certificate.'},
+      {id:'k2',title:'Emission Certificate Missing for Quoted Variant',reqId:'r4',confidence:50,
+        why:'No certificate for the specific engine variant referenced in the technical proposal was included in the bid package.',
+        rec:'Request the emission compliance certificate for the exact engine variant being supplied.'},
+      {id:'k3',title:'Warranty Terms Inconsistent Across Documents',reqId:'r5',confidence:72,
+        why:'Technical proposal states 5-year structural warranty as standard; the warranty document shows this requires a paid extension.',
+        rec:'Request written confirmation and pricing clarity on whether the 5-year extension is included.'},
+    ],
+    sim:[
+      {id:'s1',reqId:'r3',label:'Bidder confirms Stage V upgrade kit included at quoted price',delta:8},
+      {id:'s2',reqId:'r4',label:'Bidder submits emission certificate for exact engine variant',delta:9},
+      {id:'s3',reqId:'r5',label:'Bidder confirms 5-year warranty extension included at quoted price',delta:7},
+    ],
+    bidB:{name:'Bid B — Alternate Vendor',compliance:70,risk:'Moderate',price:'$612,000',missing:2,notes:'Stage V compliance confirmed directly, but bucket capacity falls slightly short at 0.95 m³.'},
+    price:'$668,000',
+  },
+
+  networking: {
+    id:'networking', sector:'Networking', icon:'🌐',
+    title:'Enterprise Network Switch Procurement', procId:'RFP-2026-0845',
+    baseline:80, riskLevel:'Low–Moderate',
+    summary:'Campus core and access switch refresh (36 switches) — technical proposal cross-checked against manufacturer datasheet, security certification and support terms.',
+    documents:[
+      Object.assign(doc('d1','Procurement Requirement Document','Requirement Spec',3),{
+        text:{2:'Section 2 — Technical Requirements: Access switches must provide 48× 1GbE PoE+ ports with ≥ 740W PoE budget, 10GbE uplinks, 99.99% uptime SLA on support contract, and Common Criteria or FIPS 140-2 security certification.'},
+        hl:{2:'≥ 740W PoE budget'}}),
+      Object.assign(doc('d2','Bidder Technical Proposal','Technical Proposal',5),{
+        text:{2:'Switch model offers 48× 1GbE PoE+ ports, dual 10GbE SFP+ uplinks, stacking supported.',3:'PoE budget: up to 740W typical, actual budget depends on power supply configuration selected.'},
+        hl:{3:'actual budget depends on power supply configuration selected'}}),
+      Object.assign(doc('d3','Manufacturer Datasheet','Datasheet',3),{
+        text:{1:'Model SW-4800. PoE budget: 370W with single power supply (standard); 740W requires dual redundant power supply, sold separately.'},
+        hl:{1:'740W requires dual redundant power supply, sold separately'}}),
+      Object.assign(doc('d4','Security Certification','Certificate',1),{
+        text:{1:'FIPS 140-2 Level 1 validation certificate for the cryptographic module used in this switch family, current and unexpired.'},
+        hl:{1:'current and unexpired'}}),
+      Object.assign(doc('d5','Support & SLA Document','Warranty Terms',2),{
+        text:{1:'Support contract: 24×7×4 hardware replacement, software updates included.',2:'Uptime SLA: 99.9% for standard support tier; 99.99% available only under the Premium support tier at additional annual cost.'},
+        hl:{2:'99.99% available only under the Premium support tier at additional annual cost'}}),
+    ],
+    requirements:[
+      {id:'r1',label:'Port Configuration',need:'48× 1GbE PoE+ ports, 10GbE uplinks',docId:'d2',page:2,status:'pass',confidence:97,rule:'RULE-NW-PORT-01',
+        interp:'48-port PoE+ configuration with dual 10GbE SFP+ uplinks matches the requirement exactly.'},
+      {id:'r2',label:'PoE Power Budget',need:'≥ 740W per switch',docId:'d2',page:3,cross:{docId:'d3',page:1},status:'review',confidence:87,rule:'RULE-NW-POE-01',
+        interp:'Proposal states 740W "typical" but conditions it on power supply configuration; the manufacturer datasheet confirms 740W requires an optional dual power supply sold separately, which is not confirmed as included in this bid.'},
+      {id:'r3',label:'Security Certification',need:'FIPS 140-2 or Common Criteria',docId:'d4',page:1,status:'pass',confidence:94,rule:'RULE-NW-SEC-01',
+        interp:'FIPS 140-2 Level 1 certificate is current and covers the cryptographic module in the quoted switch family.'},
+      {id:'r4',label:'Uptime SLA',need:'99.99% uptime on support contract',docId:'d5',page:2,status:'warning',confidence:61,rule:'RULE-NW-SLA-01',
+        interp:'The standard support tier quoted only guarantees 99.9% uptime; the required 99.99% SLA is only available under the Premium tier, which carries additional cost not confirmed as included.'},
+      {id:'r5',label:'Stacking / Redundancy',need:'Stacking capability confirmed',docId:'d2',page:2,status:'pass',confidence:89,rule:'RULE-NW-STACK-01',
+        interp:'Stacking support is explicitly confirmed in the technical proposal.'},
+      {id:'r6',label:'Firmware Compliance',need:'Current firmware version with no known critical CVEs',docId:'d3',page:1,status:'unavailable',confidence:40,rule:'RULE-NW-FW-01',
+        interp:'Neither the proposal nor the datasheet references the firmware version being shipped, so current patch status cannot be verified.'},
+    ],
+    risks:[
+      {id:'k1',title:'PoE Budget Requires Unconfirmed Hardware Option',reqId:'r2',confidence:87,
+        why:'The 740W PoE budget required by the RFP depends on an optional dual power supply that the datasheet lists as sold separately.',
+        rec:'Request written confirmation that the dual power supply is included in the quoted unit price.'},
+      {id:'k2',title:'Uptime SLA Gap',reqId:'r4',confidence:61,
+        why:'Standard support tier only covers 99.9% uptime against a 99.99% requirement; the higher SLA sits behind a premium tier.',
+        rec:'Request pricing and confirmation for the Premium support tier, or a written SLA credit commitment matching 99.99%.'},
+      {id:'k3',title:'Firmware Version Unverified',reqId:'r6',confidence:40,
+        why:'No firmware version or patch status is stated for the switches being supplied.',
+        rec:'Request the exact firmware version and a statement of any known unpatched vulnerabilities before deployment.'},
+    ],
+    sim:[
+      {id:'s1',reqId:'r2',label:'Bidder confirms dual power supply included at quoted price',delta:7},
+      {id:'s2',reqId:'r4',label:'Bidder upgrades to Premium support tier at no extra cost',delta:8},
+      {id:'s3',reqId:'r6',label:'Bidder confirms current firmware version and patch status',delta:5},
+    ],
+    bidB:{name:'Bid B — Alternate Vendor',compliance:76,risk:'Moderate',price:'$184,000',missing:3,notes:'Meets PoE budget standard, but security certification is pending renewal at time of bid submission.'},
+    price:'$206,500',
+  },
+};
+
+const STATUS_META = {
+  pass:{label:'Pass',chip:'chip-pass',dot:'var(--pass)'},
+  warning:{label:'Warning',chip:'chip-warn',dot:'var(--warn)'},
+  review:{label:'Review',chip:'chip-review',dot:'var(--review)'},
+  unavailable:{label:'Unavailable',chip:'chip-unavail',dot:'var(--unavail)'},
+};
+const STAGES = ['Upload','Extraction','Analysis','Review','Decision','Report'];
+const PLANS = [
+  {id:'free',name:'Free',price:'$0',credits:5,desc:'For evaluating BIDWISE on a single procurement.'},
+  {id:'pro',name:'Professional',price:'$149/mo',credits:50,desc:'For a small procurement team running regular reviews.'},
+  {id:'business',name:'Business',price:'$549/mo',credits:250,desc:'For departments running high-volume tenders.'},
+  {id:'enterprise',name:'Enterprise',price:'Custom',credits:'Unlimited',desc:'Custom deployment, SSO and governance controls.'},
+];
+
+/* ---------------- State ---------------- */
+const STORE_KEY = 'bidwise_state_v1';
+function defaultState(){
+  return {
+    theme:'auto',
+    route:{view:'home', sector:null, tab:'overview'},
+    plan:'free', credits:5,
+    analysis:{}, // sectorId -> 'idle'|'running'|'complete'
+    review:{}, // "sectorId:reqId" -> {status, note, ts}
+    simSelected:{}, // sectorId -> [simId,...]
+    chat:{}, // sectorId -> [{role,text,src}]
+    auditLog:[],
+    notifications:[],
+    notifOpen:false,
+    stage:{}, // sectorId -> stageIndex
+    docModal:null, riskModal:null, reqModal:null, uploadModal:null, reportModal:null, checkoutPlan:null,
+    micState:'idle',
+    search:'', matrixFilter:'all',
+  };
+}
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed, {docModal:null,riskModal:null,reqModal:null,uploadModal:null,reportModal:null,checkoutPlan:null,notifOpen:false,micState:'idle'});
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  try{
+    const {docModal,riskModal,reqModal,uploadModal,reportModal,checkoutPlan,notifOpen,micState,...persist} = state;
+    localStorage.setItem(STORE_KEY, JSON.stringify(persist));
+  }catch(e){ /* storage unavailable — continue in-memory only */ }
+}
+function setState(patch){ Object.assign(state, patch); saveState(); render(); }
+
+function log(action, detail){
+  state.auditLog.unshift({ts:new Date().toISOString(), action, detail});
+  if(state.auditLog.length>200) state.auditLog.length=200;
+}
+function notify(title, detail, target){
+  state.notifications.unshift({id:'n'+Date.now()+Math.random(), title, detail, target, ts:new Date().toISOString(), read:false});
+  if(state.notifications.length>40) state.notifications.length=40;
+}
+function toast(title, detail){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML = `<b>${esc(title)}</b>${detail?`<span>${esc(detail)}</span>`:''}`;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='.25s'; setTimeout(()=>el.remove(),260); }, 3400);
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function fmtTime(iso){ const d=new Date(iso); return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+
+/* ---------------- helpers ---------------- */
+function curScenario(){ return state.route.sector ? SCENARIOS[state.route.sector] : null; }
+function reviewKey(sid,reqId){ return sid+':'+reqId; }
+function getReview(sid,reqId){ return state.review[reviewKey(sid,reqId)]; }
+function effectiveStatus(sc, req){
+  const rv = getReview(sc.id, req.id);
+  if(rv && rv.status==='confirmed') return req.status;
+  if(rv && rv.status==='override') return 'pass';
+  return req.status;
+}
+function simDelta(sc){
+  const chosen = state.simSelected[sc.id]||[];
+  return (sc.sim||[]).filter(s=>chosen.includes(s.id)).reduce((a,s)=>a+s.delta,0);
+}
+function displayedCompliance(sc){
+  return Math.min(100, sc.baseline + simDelta(sc));
+}
+function requirementsNeedingReview(sc){
+  return sc.requirements.filter(r=>['review','warning'].includes(effectiveStatus(sc,r)) && !(getReview(sc.id,r.id)));
+}
+
+/* ---------------- routing ---------------- */
+function go(view, sector, tab){
+  state.route = {view, sector: sector||null, tab: tab||'overview'};
+  state.docModal=null; state.riskModal=null; state.reqModal=null; state.uploadModal=null; state.reportModal=null; state.notifOpen=false;
+  saveState(); render();
+  window.scrollTo(0,0);
+}
+function openTab(tab){ state.route.tab = tab; render(); }
+
+/* ---------------- actions ---------------- */
+function tryDemo(){
+  loadScenario('it');
+}
+function loadScenario(sid){
+  const sc = SCENARIOS[sid];
+  if(!sc){ toast('Sector unavailable','No demo data is configured for this sector yet.'); return; }
+  if(!state.analysis[sid]) state.analysis[sid]='idle';
+  if(!state.stage[sid]) state.stage[sid]=0;
+  if(!state.chat[sid]) state.chat[sid]=[{role:'bot', text:`I'm the BIDWISE Copilot for the ${sc.title}. Ask me about risks, evidence, missing documents or what needs verification — every answer is grounded in this bid's documents.`}];
+  go('workspace', sid, 'overview');
+}
+function startUpload(){
+  state.uploadModal = {step:-1, running:false};
+  render();
+}
+function beginUploadSequence(){
+  if(state.credits<=0){ state.uploadModal=null; render(); openCreditsExhausted(); return; }
+  const steps=['Uploading files','Scanning documents','Reading document structure','Extracting tables','Finding requirements','Checking evidence','Analysis complete'];
+  state.uploadModal = {step:0, running:true, steps};
+  render();
+  let i=0;
+  const tick=()=>{
+    i++;
+    if(!state.uploadModal){ return; }
+    if(i>=steps.length){
+      state.uploadModal.step = steps.length-1;
+      state.uploadModal.running=false;
+      render();
+      setTimeout(()=>{ finishAnalysis(); }, 500);
+      return;
+    }
+    state.uploadModal.step = i;
+    render();
+    setTimeout(tick, 480);
+  };
+  setTimeout(tick, 480);
+}
+function finishAnalysis(){
+  const sc = curScenario();
+  if(!sc) return;
+  state.credits = Math.max(0, state.credits-1);
+  state.analysis[sc.id]='complete';
+  state.stage[sc.id]=5;
+  state.uploadModal=null;
+  log('Analysis completed', sc.title);
+  notify('Analysis completed', sc.title+' — findings ready for review', {sector:sc.id, tab:'matrix'});
+  const flags = requirementsNeedingReview(sc).length;
+  if(flags>0) notify(flags+' finding'+(flags>1?'s':'')+' require verification', sc.title, {sector:sc.id, tab:'matrix'});
+  toast('Analysis complete', flags+' finding(s) require verification.');
+  saveState(); render();
+  if(state.credits===0) setTimeout(openCreditsExhausted, 600);
+}
+function analyzeNow(){
+  const sc = curScenario();
+  if(!sc) return;
+  if(state.credits<=0){ openCreditsExhausted(); return; }
+  state.uploadModal = {step:-1, running:false, direct:true};
+  render();
+  beginUploadSequence();
+}
+function openCreditsExhausted(){
+  state.reportModal = {kind:'credits'};
+  render();
+}
+function setReview(sc, req, status, note){
+  state.review[reviewKey(sc.id,req.id)] = {status, note:note||'', ts:new Date().toISOString()};
+  const labelMap = {confirmed:'Human Confirmed', requested:'Verification Requested', override:'Override'};
+  log(labelMap[status]+' — '+req.label, sc.title);
+  notify(status==='override'?'Reviewer override recorded':'Review action recorded', req.label+' — '+sc.title, {sector:sc.id, tab:'matrix'});
+  saveState(); render();
+}
+function toggleSim(sc, simId){
+  const arr = state.simSelected[sc.id] || [];
+  const idx = arr.indexOf(simId);
+  if(idx>-1) arr.splice(idx,1); else arr.push(simId);
+  state.simSelected[sc.id]=arr;
+  saveState(); render();
+}
+function sendChat(sc, text){
+  if(!text || !text.trim()) return;
+  state.chat[sc.id].push({role:'user', text:text.trim()});
+  const ans = answerCopilot(sc, text.trim());
+  state.chat[sc.id].push({role:'bot', text:ans.text, src:ans.src});
+  saveState(); render();
+  setTimeout(()=>{ const log=document.getElementById('chatlog'); if(log) log.scrollTop=log.scrollHeight; },30);
+}
+function answerCopilot(sc, q){
+  const ql = q.toLowerCase();
+  const reqById = id=>sc.requirements.find(r=>r.id===id);
+  if(/risk|highest|biggest/.test(ql)){
+    const top = [...sc.risks].sort((a,b)=>b.confidence-a.confidence).slice(0,3);
+    return {text:'The highest-confidence risks in this bid are:\n'+top.map((r,i)=>`${i+1}. ${r.title} — ${r.why}`).join('\n'),
+      src:top.map(r=>{const req=reqById(r.reqId); const d=sc.documents.find(d=>d.id===req.docId); return `${d?d.name:''} — Page ${req.page}`;}).join('; ')};
+  }
+  if(/missing/.test(ql)){
+    const miss = sc.requirements.filter(r=>['review','warning','unavailable'].includes(r.status));
+    if(!miss.length) return {text:'No requirements are currently flagged as missing or inconsistent evidence for this bid.'};
+    return {text:'Requirements with missing or inconsistent evidence:\n'+miss.map(r=>`• ${r.label} (${r.need}) — ${STATUS_META[r.status].label}`).join('\n'),
+      src:miss.map(r=>sc.documents.find(d=>d.id===r.docId).name).join(', ')};
+  }
+  if(/compare|bid b|other bid|second bid/.test(ql)){
+    return {text:`Bid comparison summary: this bid (Bid A) is at ${displayedCompliance(sc)}% compliance with ${sc.riskLevel} risk at ${sc.price}. ${sc.bidB.name} is at ${sc.bidB.compliance}% compliance with ${sc.bidB.risk} risk at ${sc.bidB.price}. ${sc.bidB.notes}`};
+  }
+  if(/verif|human review|need review/.test(ql)){
+    const nr = requirementsNeedingReview(sc);
+    if(!nr.length) return {text:'Every flagged item currently has a recorded human review action.'};
+    return {text:'These items still need human verification:\n'+nr.map(r=>`• ${r.label} — ${r.interp}`).join('\n')};
+  }
+  if(/why.*flag|why.*review|why.*review|why was/.test(ql)){
+    const target = sc.requirements.find(r=>['review','warning'].includes(r.status));
+    if(!target) return {text:'Nothing is currently flagged in this bid.'};
+    const d = sc.documents.find(d=>d.id===target.docId);
+    return {text:`${target.label} was flagged: ${target.interp}`, src:`${d.name} — Page ${target.page}`};
+  }
+  if(/evidence|show me|source/.test(ql)){
+    const target = sc.requirements.find(r=>['review','warning'].includes(r.status)) || sc.requirements[0];
+    const d = sc.documents.find(d=>d.id===target.docId);
+    return {text:`For "${target.label}" (${target.need}), the supporting evidence is on page ${target.page} of ${d.name}. ${target.interp}`, src:`${d.name} — Page ${target.page}, confidence ${target.confidence}%`};
+  }
+  if(/simply|explain|plain/.test(ql)){
+    const worst = [...sc.risks].sort((a,b)=>b.confidence-a.confidence)[0];
+    return {text:worst? `In plain terms: ${worst.why} Our recommendation is to ${worst.rec.toLowerCase()}` : 'This bid currently has no major flagged risks to explain.'};
+  }
+  const flagged = sc.requirements.filter(r=>r.status!=='pass').length;
+  return {text:`This bid is currently at ${displayedCompliance(sc)}% estimated compliance with ${flagged} of ${sc.requirements.length} requirements flagged for attention. Ask me things like "what are the highest risks", "show evidence", "what's missing" or "what needs verification".`};
+}
+function resetDemo(){
+  localStorage.removeItem(STORE_KEY);
+  state = defaultState();
+  toast('Demo reset','All analysis, reviews and simulations have been cleared.');
+  go('home');
+}
+function upgradePlan(planId){
+  state.checkoutPlan = planId;
+  render();
+}
+function confirmCheckout(){
+  const plan = PLANS.find(p=>p.id===state.checkoutPlan);
+  if(!plan) return;
+  state.plan = plan.id;
+  state.credits = typeof plan.credits==='number' ? plan.credits : 999;
+  state.checkoutPlan=null;
+  log('Plan upgraded (demo checkout)', plan.name);
+  toast('Plan upgraded', plan.name+' is now active (demo checkout — no payment collected).');
+  saveState(); render();
+}
+function continueDemoCredits(){
+  state.credits = 5;
+  state.reportModal=null;
+  toast('Demo credits refreshed','5 demo credits added — no payment required.');
+  saveState(); render();
+}
+function startVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    toast('Voice input unavailable','Your browser doesn\'t support in-page voice recognition — type your question instead.');
+    const inp=document.getElementById('chatInput'); if(inp) inp.focus();
+    return;
+  }
+  state.micState='listening'; render();
+  try{
+    const rec = new SR();
+    rec.lang='en-US'; rec.interimResults=false; rec.maxAlternatives=1;
+    rec.onresult=(e)=>{
+      const text = e.results[0][0].transcript;
+      state.micState='thinking'; render();
+      setTimeout(()=>{ state.micState='idle'; const sc=curScenario(); if(sc) sendChat(sc, text); render(); }, 500);
+    };
+    rec.onerror=()=>{ state.micState='idle'; render(); toast('Voice input error','Couldn\'t capture audio — please type your question.'); };
+    rec.onend=()=>{ if(state.micState==='listening'){ state.micState='idle'; render(); } };
+    rec.start();
+  }catch(e){ state.micState='idle'; render(); toast('Voice input unavailable','Please type your question instead.'); }
+}
+
+/* ---------------- render: shell ---------------- */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${renderTopbar()}
+    <div class="body-row">
+      ${state.route.view==='workspace' ? renderRail() : ''}
+      <div class="main"><div class="container">${renderView()}</div></div>
+    </div>
+    ${renderModals()}
+  `;
+  wireEvents();
+}
+function renderTopbar(){
+  const unread = state.notifications.filter(n=>!n.read).length;
+  return `
+  <div class="topbar">
+    <div class="brand" data-go="home"><div class="mark">B</div>BIDWISE AI<small>Demo</small></div>
+    <div class="searchbox"><span>⌕</span><input id="globalSearch" placeholder="Search documents, requirements, findings, risks…" value="${esc(state.search)}"></div>
+    <div class="topbar-right">
+      <div class="pill">🎫 <b>${state.credits}</b>/${typeof planCredits()==='number'?planCredits():'∞'} credits</div>
+      <div class="pill" style="cursor:pointer" data-go="subscription"><b>${planName()}</b> plan</div>
+      <div style="position:relative">
+        <button class="iconbtn" id="notifBtn">🔔${unread?`<span class="badge-dot">${unread}</span>`:''}</button>
+        ${state.notifOpen?renderNotifDropdown():''}
+      </div>
+      <button class="iconbtn" id="themeBtn" title="Toggle theme">${document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙'}</button>
+      ${state.route.view==='workspace'?`<button class="btn btn-sm" id="resetBtn">↺ Reset Demo</button>`:''}
+    </div>
+  </div>`;
+}
+function planCredits(){ const p=PLANS.find(p=>p.id===state.plan); return p?p.credits:5; }
+function planName(){ const p=PLANS.find(p=>p.id===state.plan); return p?p.name:'Free'; }
+function renderNotifDropdown(){
+  return `<div class="dropdown">
+    <div class="dropdown-head">Notifications ${state.notifications.length?`<span class="btn btn-ghost btn-sm" id="clearNotif">Clear</span>`:''}</div>
+    ${state.notifications.length? state.notifications.map(n=>`
+      <div class="notif-item" data-notif="${n.id}">
+        <div class="t">${esc(n.title)}</div>
+        <div>${esc(n.detail||'')}</div>
+        <div class="d">${fmtTime(n.ts)}</div>
+      </div>`).join('') : `<div class="notif-empty">No notifications yet.</div>`}
+  </div>`;
+}
+function renderRail(){
+  const sc = curScenario();
+  const tabs = [
+    ['overview','◧','Overview'],['documents','📄','Documents'],['matrix','☑','Compliance Matrix'],
+    ['risks','⚠','Risks'],['copilot','💬','Copilot'],['simulator','🧮','What-If Simulator'],
+    ['compare','⇄','Compare Bids'],['reports','📑','Reports'],['governance','📊','Governance'],['audit','🕘','Audit Trail'],
+  ];
+  return `<div class="rail">
+    <div class="rail-section">SECTORS</div>
+    ${SECTORS.map(s=>`<div class="rail-item ${sc&&sc.id===s.id?'active':''}" data-sector="${s.id}"><span class="ico">${s.icon}</span>${s.name}</div>`).join('')}
+    <div class="rail-section">WORKSPACE</div>
+    ${tabs.map(([id,ic,lb])=>`<div class="rail-item ${state.route.tab===id?'active':''}" data-tab="${id}"><span class="ico">${ic}</span>${lb}</div>`).join('')}
+    ${sc?`<div class="rail-scenario"><div class="sc-name">${sc.icon} ${sc.title}</div><div class="sc-id">${sc.procId}</div></div>`:''}
+  </div>`;
+}
+
+/* ---------------- render: views ---------------- */
+function renderView(){
+  if(state.route.view==='home') return renderHome();
+  if(state.route.view==='subscription') return renderSubscription();
+  if(state.route.view==='workspace') return renderWorkspace();
+  return renderHome();
+}
+function renderHome(){
+  return `
+  <div class="hero">
+    <h1>One intelligence engine. Every procurement domain, evidence-grounded.</h1>
+    <p>BIDWISE AI reads bid packages, extracts requirements, checks evidence against submitted documents and hands reviewers a traceable, human-assured decision — across IT, healthcare, electrical, laboratory, automotive, industrial, construction, networking and more.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="tryDemoBtn">▶ Try Demo</button>
+      <button class="btn" id="startNewBtn">＋ Start New Analysis</button>
+    </div>
+  </div>
+  <h2 class="section-title" style="font-size:16px;margin-top:8px;">Explore all sectors</h2>
+  <p class="section-sub">Click a sector to load its synthetic procurement environment — same engine, different domain.</p>
+  <div class="sector-grid">
+    ${SECTORS.map(s=>`
+      <div class="sector-card" data-loadsector="${s.id}">
+        <div class="ic">${s.icon}</div>
+        <div class="nm">${s.name}</div>
+        <div class="ds">${s.ready?SCENARIOS[s.id].title:'Additional domain, same engine'}</div>
+        <span class="tag ${s.ready?'tag-ready':'tag-soon'}">${s.ready?'Full demo ready':'Coming soon'}</span>
+      </div>`).join('')}
+  </div>
+  <hr class="hr">
+  <div class="grid g3">
+    <div class="card"><div style="font-size:20px;margin-bottom:6px;">📄 → ☑</div><b>Evidence, not guesses</b><p class="section-sub" style="margin-top:6px;">Every finding traces back to a page, a document and a confidence score you can inspect.</p></div>
+    <div class="card"><div style="font-size:20px;margin-bottom:6px;">🧮</div><b>What-if simulation</b><p class="section-sub" style="margin-top:6px;">Test how a missing certificate or corrected spec would change compliance — clearly labeled as simulation.</p></div>
+    <div class="card"><div style="font-size:20px;margin-bottom:6px;">🕘</div><b>Human-assured decisions</b><p class="section-sub" style="margin-top:6px;">Confirm, request verification, or override — every action is recorded and replayable.</p></div>
+  </div>`;
+}
+function renderSubscription(){
+  return `
+  <h1 class="section-title">Plan & usage</h1>
+  <p class="section-sub">Demo checkout only — no payment details are ever collected in this prototype.</p>
+  <div class="card" style="margin-bottom:20px;">
+    <div class="kv"><span class="k">Current plan</span><span class="v">${planName()}</span></div>
+    <div class="kv"><span class="k">Credits remaining</span><span class="v">${state.credits} / ${planCredits()}</span></div>
+    <div class="kv"><span class="k">Usage</span><span class="v">${typeof planCredits()==='number'?Math.round(100*(planCredits()-state.credits)/planCredits())+'%':'—'}</span></div>
+  </div>
+  <div class="grid g4">
+    ${PLANS.map(p=>`
+      <div class="plan-card ${state.plan===p.id?'current':''}">
+        ${state.plan===p.id?'<span class="curtag">Current</span>':''}
+        <div style="font-weight:700;font-size:14px;">${p.name}</div>
+        <div class="price">${p.price}</div>
+        <ul><li>${typeof p.credits==='number'?p.credits+' analyses / mo':'Unlimited analyses'}</li><li>${p.desc}</li></ul>
+        <button class="btn ${state.plan===p.id?'':'btn-primary'} btn-sm" style="width:100%;justify-content:center;" data-upgrade="${p.id}" ${state.plan===p.id?'disabled':''}>${state.plan===p.id?'Current plan':'Upgrade (demo)'}</button>
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderWorkspace(){
+  const sc = curScenario();
+  if(!sc) return `<div class="empty"><div class="big">📭</div>No procurement package loaded.<br><button class="btn btn-primary" style="margin-top:14px;" id="tryDemoBtn">Try Demo</button></div>`;
+  const tab = state.route.tab;
+  let body='';
+  if(tab==='overview') body = renderOverview(sc);
+  else if(tab==='documents') body = renderDocuments(sc);
+  else if(tab==='matrix') body = renderMatrix(sc);
+  else if(tab==='risks') body = renderRisks(sc);
+  else if(tab==='copilot') body = renderCopilot(sc);
+  else if(tab==='simulator') body = renderSimulator(sc);
+  else if(tab==='compare') body = renderCompare(sc);
+  else if(tab==='reports') body = renderReports(sc);
+  else if(tab==='governance') body = renderGovernance(sc);
+  else if(tab==='audit') body = renderAudit(sc);
+  return `${renderWorkspaceHeader(sc)}${body}`;
+}
+function renderWorkspaceHeader(sc){
+  const comp = displayedCompliance(sc);
+  const status = state.analysis[sc.id]||'idle';
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
+    <div>
+      <div style="color:var(--text-faint);font-size:12px;font-weight:600;">${esc(sc.sector)} · ${esc(sc.procId)}</div>
+      <h1 class="section-title" style="margin-top:2px;">${sc.icon} ${esc(sc.title)}</h1>
+      <p class="section-sub" style="max-width:640px;">${esc(sc.summary)}</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <div class="card" style="padding:12px 16px;text-align:center;min-width:100px;">
+        <div class="bignum" style="font-size:24px;">${comp}%</div>
+        <div style="font-size:11px;color:var(--text-faint);">Compliance</div>
+      </div>
+      <div class="card" style="padding:12px 16px;text-align:center;min-width:100px;">
+        <div class="bignum" style="font-size:24px;">${sc.riskLevel}</div>
+        <div style="font-size:11px;color:var(--text-faint);">Risk level</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs scrollx">
+    ${[['overview','Overview'],['documents','Documents'],['matrix','Compliance Matrix'],['risks','Risks'],['copilot','Copilot'],['simulator','Simulator'],['compare','Compare Bids'],['reports','Reports'],['governance','Governance'],['audit','Audit Trail']]
+      .map(([id,lb])=>`<div class="tab ${state.route.tab===id?'active':''}" data-tab="${id}">${lb}</div>`).join('')}
+  </div>`;
+}
+
+function renderOverview(sc){
+  const status = state.analysis[sc.id]||'idle';
+  const st = state.stage[sc.id]||0;
+  return `
+  <div class="grid g2" style="margin-bottom:16px;">
+    <div class="card">
+      <b>Journey</b>
+      <p class="section-sub" style="margin:4px 0 14px;">Click a stage to see what happened at that point.</p>
+      <div class="stepper">
+        ${STAGES.map((s,i)=>`
+          <div class="step ${i<st?'done':''} ${i===st?'active':''}" data-stage="${i}">
+            <div class="n">${String(i+1).padStart(2,'0')}</div>
+            <div class="l">${s}</div>
+            <div class="m">${i<st?'Complete':i===st?'Current':'Pending'}</div>
+          </div>`).join('')}
+      </div>
+      <div id="stageDetail" style="margin-top:14px;">${renderStageDetail(sc, st)}</div>
+    </div>
+    <div class="card">
+      <b>Run analysis</b>
+      <p class="section-sub" style="margin:4px 0 14px;">${status==='complete'?'Analysis complete — findings are ready below.':status==='running'?'Analysis in progress…':'No analysis has been run for this bid yet.'}</p>
+      ${status!=='complete'?`<button class="btn btn-primary" id="analyzeBtn" style="width:100%;justify-content:center;">▶ Analyze Bid</button>`
+        :`<div class="kv"><span class="k">Requirements checked</span><span class="v">${sc.requirements.length}</span></div>
+          <div class="kv"><span class="k">Flagged</span><span class="v">${sc.requirements.filter(r=>r.status!=='pass').length}</span></div>
+          <div class="kv"><span class="k">Needs human verification</span><span class="v">${requirementsNeedingReview(sc).length}</span></div>
+          <button class="btn" style="width:100%;justify-content:center;margin-top:12px;" id="tab-matrix">Open Compliance Matrix →</button>`}
+    </div>
+  </div>
+  <div class="grid g4">
+    <div class="card"><div style="font-size:11px;color:var(--text-faint);">Documents</div><div class="bignum" style="font-size:22px;">${sc.documents.length}</div></div>
+    <div class="card"><div style="font-size:11px;color:var(--text-faint);">Requirements</div><div class="bignum" style="font-size:22px;">${sc.requirements.length}</div></div>
+    <div class="card"><div style="font-size:11px;color:var(--text-faint);">Risk signals</div><div class="bignum" style="font-size:22px;">${sc.risks.length}</div></div>
+    <div class="card"><div style="font-size:11px;color:var(--text-faint);">Reviewed items</div><div class="bignum" style="font-size:22px;">${Object.keys(state.review).filter(k=>k.startsWith(sc.id+':')).length}</div></div>
+  </div>`;
+}
+function renderStageDetail(sc, i){
+  const detail = {
+    0:{items:sc.documents.length, note:'Bid package received: '+sc.documents.map(d=>d.name).join(', ')+'.'},
+    1:{items:sc.documents.length, note:'Text, tables and structure extracted from each document.'},
+    2:{items:sc.requirements.length, note:'Requirements cross-checked against submitted evidence and manufacturer data.'},
+    3:{items:requirementsNeedingReview(sc).length, note:'Flagged findings awaiting reviewer confirmation, verification request or override.'},
+    4:{items:Object.keys(state.review).filter(k=>k.startsWith(sc.id+':')).length, note:'Recorded human decisions on flagged findings.'},
+    5:{items:1, note:'Report can be generated from the current review state at any time.'},
+  }[i];
+  return `<div class="kv"><span class="k">Items at this stage</span><span class="v">${detail.items}</span></div><p class="section-sub" style="margin-top:8px;">${detail.note}</p>`;
+}
+
+function renderDocuments(sc){
+  const q = state.search.toLowerCase();
+  const docs = sc.documents.filter(d=>!q || d.name.toLowerCase().includes(q) || d.type.toLowerCase().includes(q));
+  return `
+  <div class="grid g2">
+    ${docs.map(d=>`
+      <div class="card" style="cursor:pointer;" data-opendoc="${d.id}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>${esc(d.name)}</b><span class="chip chip-unavail">${esc(d.type)}</span>
+        </div>
+        <div class="section-sub" style="margin:6px 0 0;">${d.pages} page${d.pages>1?'s':''} · Click to open extracted view</div>
+      </div>`).join('')}
+    ${!docs.length?`<div class="empty" style="grid-column:1/-1;">No documents match "${esc(state.search)}"</div>`:''}
+  </div>`;
+}
+
+function renderMatrix(sc){
+  const filters=['all','pass','warning','review','unavailable'];
+  const q=state.search.toLowerCase();
+  let rows = sc.requirements.filter(r=>state.matrixFilter==='all'||effectiveStatus(sc,r)===state.matrixFilter);
+  if(q) rows = rows.filter(r=>r.label.toLowerCase().includes(q)||r.need.toLowerCase().includes(q));
+  return `
+  <div class="filterbar">
+    ${filters.map(f=>`<div class="fchip ${state.matrixFilter===f?'active':''}" data-filter="${f}">${f==='all'?'All':STATUS_META[f].label}</div>`).join('')}
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="scrollx">
+    <table>
+      <thead><tr><th>Requirement</th><th>Evidence</th><th>Result</th><th>Confidence</th><th>Review</th></tr></thead>
+      <tbody>
+      ${rows.map(r=>{
+        const d=sc.documents.find(d=>d.id===r.docId);
+        const es=effectiveStatus(sc,r); const meta=STATUS_META[es];
+        const rv=getReview(sc.id,r.id);
+        return `<tr class="rowbtn" data-openreq="${r.id}">
+          <td><div class="reqlabel">${esc(r.label)}</div><div class="reqsub">${esc(r.need)}</div></td>
+          <td>${esc(d.name)} · p.${r.page}</td>
+          <td><span class="chip ${meta.chip}"><span class="statdot" style="background:${meta.dot}"></span>${meta.label}</span></td>
+          <td><div class="conf-bar"><div class="conf-track"><div class="conf-fill" style="width:${r.confidence}%"></div></div>${r.confidence}%</div></td>
+          <td>${rv?`<span class="chip chip-unavail">${rv.status==='confirmed'?'Confirmed':rv.status==='requested'?'Verification requested':'Overridden'}</span>`:'<span style="color:var(--text-faint);">—</span>'}</td>
+        </tr>`;
+      }).join('')}
+      ${!rows.length?`<tr><td colspan="5"><div class="empty">No requirements match this filter.</div></td></tr>`:''}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+
+function renderRisks(sc){
+  return `${sc.risks.map(r=>{
+    const req = sc.requirements.find(x=>x.id===r.reqId);
+    return `<div class="risk-card" data-openrisk="${r.id}">
+      <div class="risk-top">
+        <div class="risk-title">⚠ ${esc(r.title)}</div>
+        <span class="chip chip-review">${r.confidence}% confidence</span>
+      </div>
+      <div class="risk-why">${esc(r.why)}</div>
+    </div>`;
+  }).join('')}
+  ${!sc.risks.length?`<div class="empty">No risk signals detected for this bid.</div>`:''}`;
+}
+
+function renderCopilot(sc){
+  const msgs = state.chat[sc.id]||[];
+  const quick = ['Why flagged?','Show evidence','Highest risks','Missing documents','Compare bids','Explain simply','What needs verification?'];
+  return `
+  <div class="chatwrap">
+    <div class="chatlog" id="chatlog">
+      ${msgs.map(m=>`<div class="msg ${m.role==='user'?'user':'bot'}">${esc(m.text).replace(/\n/g,'<br>')}${m.src?`<div class="src">Source: ${esc(m.src)}</div>`:''}</div>`).join('')}
+    </div>
+    <div class="quick-actions">${quick.map(q=>`<button class="qa-btn" data-quick="${esc(q)}">${q}</button>`).join('')}</div>
+    <div class="chat-input">
+      <button class="mic ${state.micState==='listening'?'live':''}" id="micBtn">${state.micState==='listening'?'●':state.micState==='thinking'?'…':'🎙'}</button>
+      <input id="chatInput" placeholder="${state.micState==='listening'?'Listening…':state.micState==='thinking'?'Thinking…':'Ask about this bid…'}" ${state.micState!=='idle'?'disabled':''}>
+      <button class="btn btn-primary btn-sm" id="chatSend">Send</button>
+    </div>
+  </div>`;
+}
+
+function renderSimulator(sc){
+  const delta = simDelta(sc);
+  const chosen = state.simSelected[sc.id]||[];
+  return `
+  <div class="sim-banner">SIMULATION — NOT A PROCUREMENT DECISION</div>
+  <div class="grid g2">
+    <div class="card">
+      <b>What-if scenarios</b>
+      <p class="section-sub" style="margin:4px 0 14px;">Toggle a scenario to see how resolving it would change estimated compliance.</p>
+      ${sc.sim.map(s=>`
+        <div class="sim-row">
+          <div>${esc(s.label)}<div class="section-sub" style="margin:2px 0 0;">Affects: ${sc.requirements.find(r=>r.id===s.reqId).label}</div></div>
+          <button class="switch ${chosen.includes(s.id)?'on':''}" data-sim="${s.id}"><span class="knob"></span></button>
+        </div>`).join('')}
+    </div>
+    <div class="card" style="text-align:center;display:flex;flex-direction:column;justify-content:center;">
+      <div style="font-size:11px;color:var(--text-faint);">Simulated compliance</div>
+      <div class="bignum">${displayedCompliance(sc)}%</div>
+      ${delta>0?`<div class="deltaup">+${delta}% from baseline ${sc.baseline}%</div>`:`<div class="section-sub">Baseline ${sc.baseline}%</div>`}
+      <hr class="hr">
+      <p class="section-sub">${chosen.length? chosen.map(id=>{const s=sc.sim.find(x=>x.id===id); const r=sc.requirements.find(r=>r.id===s.reqId); return `${r.label} changes from ${STATUS_META[r.status].label} to Pass.`;}).join(' ') : 'Select a scenario to preview its effect.'}</p>
+    </div>
+  </div>`;
+}
+
+function renderCompare(sc){
+  const a = {name:'Bid A — Current Submission', compliance:displayedCompliance(sc), risk:sc.riskLevel, price:sc.price, missing:sc.requirements.filter(r=>r.status!=='pass').length};
+  const b = sc.bidB;
+  const rowsA = sc.requirements;
+  return `
+  <p class="section-sub">Bid comparison summary — BIDWISE does not automatically declare a winner.</p>
+  <div class="grid g2" style="margin-bottom:16px;">
+    ${[a,b].map(x=>`
+      <div class="card">
+        <b>${esc(x.name)}</b>
+        <div class="kv"><span class="k">Compliance</span><span class="v">${x.compliance}%</span></div>
+        <div class="kv"><span class="k">Risk</span><span class="v">${esc(x.risk)}</span></div>
+        <div class="kv"><span class="k">Price</span><span class="v">${esc(x.price)}</span></div>
+        <div class="kv"><span class="k">Flagged / missing items</span><span class="v">${x.missing}</span></div>
+        ${x.notes?`<p class="section-sub" style="margin-top:10px;">${esc(x.notes)}</p>`:''}
+      </div>`).join('')}
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="scrollx"><table>
+      <thead><tr><th>Requirement</th><th>Bid A</th><th>Bid B (synthetic)</th></tr></thead>
+      <tbody>${rowsA.map(r=>`<tr><td>${esc(r.label)}</td><td><span class="chip ${STATUS_META[effectiveStatus(sc,r)].chip}">${STATUS_META[effectiveStatus(sc,r)].label}</span></td><td><span class="chip ${STATUS_META[r.status==='pass'?'warning':'pass'].chip}">${r.status==='pass'?'Warning':'Pass'}</span></td></tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function renderReports(sc){
+  const reviewed = sc.requirements.map(r=>({r, rv:getReview(sc.id,r.id)}));
+  return `
+  <div class="grid g2" style="margin-bottom:16px;">
+    <div class="card">
+      <b>Generate report</b>
+      <p class="section-sub" style="margin:4px 0 14px;">Compiled from the current review state — overrides and verifications are reflected exactly as recorded.</p>
+      <button class="btn btn-primary" id="genReportBtn" style="width:100%;justify-content:center;">📑 Generate Report</button>
+    </div>
+    <div class="card">
+      <b>Decision Replay</b>
+      <p class="section-sub" style="margin:4px 0 14px;">Trace one requirement from document to final outcome.</p>
+      <button class="btn" id="replayBtn" style="width:100%;justify-content:center;">▶ Open Decision Replay</button>
+    </div>
+  </div>
+  <div class="card">
+    <b>Executive summary preview</b>
+    <div class="kv"><span class="k">Compliance</span><span class="v">${displayedCompliance(sc)}%</span></div>
+    <div class="kv"><span class="k">Risk level</span><span class="v">${sc.riskLevel}</span></div>
+    <div class="kv"><span class="k">Findings requiring verification</span><span class="v">${requirementsNeedingReview(sc).length}</span></div>
+    <div class="kv"><span class="k">Reviewer decisions recorded</span><span class="v">${reviewed.filter(x=>x.rv).length}</span></div>
+  </div>`;
+}
+
+function renderGovernance(sc){
+  const reqs = sc.requirements;
+  const dist = {high:reqs.filter(r=>r.confidence>=85).length, med:reqs.filter(r=>r.confidence>=60&&r.confidence<85).length, low:reqs.filter(r=>r.confidence<60).length};
+  const reviewsForSc = Object.entries(state.review).filter(([k])=>k.startsWith(sc.id+':')).map(([,v])=>v);
+  const overrideCount = reviewsForSc.filter(v=>v.status==='override').length;
+  const bySeverity = {pass:reqs.filter(r=>r.status==='pass').length, warning:reqs.filter(r=>r.status==='warning').length, review:reqs.filter(r=>r.status==='review').length, unavailable:reqs.filter(r=>r.status==='unavailable').length};
+  const total=reqs.length;
+  return `
+  <div class="grid g2">
+    <div class="card">
+      <b>Confidence distribution</b>
+      <div style="margin-top:14px;">
+        ${gbar('High (≥85%)', dist.high, total, 'var(--pass)')}
+        ${gbar('Medium (60–84%)', dist.med, total, 'var(--warn)')}
+        ${gbar('Low (<60%)', dist.low, total, 'var(--review)')}
+      </div>
+    </div>
+    <div class="card">
+      <b>Findings by severity</b>
+      <div style="margin-top:14px;">
+        ${gbar('Pass', bySeverity.pass, total, 'var(--pass)')}
+        ${gbar('Warning', bySeverity.warning, total, 'var(--warn)')}
+        ${gbar('Review', bySeverity.review, total, 'var(--review)')}
+        ${gbar('Unavailable', bySeverity.unavailable, total, 'var(--unavail)')}
+      </div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:14px;">
+    <div class="card"><div style="font-size:11px;color:var(--text-faint);">Review actions</div><div class="bignum" style="font-size:22px;">${reviewsForSc.length}</div></div>
+    <div class="card"><div style="font-size:11px;color:var(--text-faint);">Overrides</div><div class="bignum" style="font-size:22px;">${overrideCount}</div></div>
+    <div class="card"><div style="font-size:11px;color:var(--text-faint);">Rules applied</div><div class="bignum" style="font-size:22px;">${reqs.length}</div></div>
+    <div class="card"><div style="font-size:11px;color:var(--text-faint);">Engine version</div><div class="bignum" style="font-size:18px;">Demo v1.0</div></div>
+  </div>`;
+}
+function gbar(label,count,total,color){
+  const pct = total? Math.round(100*count/total):0;
+  return `<div class="gbar-row"><div class="lbl">${label}</div><div class="gbar-track"><div class="gbar-fill" style="width:${pct}%;background:${color}"></div></div><div class="val">${count}</div></div>`;
+}
+
+function renderAudit(sc){
+  const entries = state.auditLog.filter(e=>e.detail && (e.detail===sc.title || e.detail.includes(sc.title)));
+  const all = entries.length?entries:state.auditLog;
+  return `<div class="card">
+    ${all.length? all.map(e=>`<div class="audit-row"><div class="time">${fmtTime(e.ts)}</div><div class="dsc"><b>${esc(e.action)}</b> — ${esc(e.detail||'')}</div></div>`).join('')
+      : `<div class="empty">No audit events yet. Actions you take (analyze, review, override, simulate, report) will appear here.</div>`}
+  </div>`;
+}
+
+/* ---------------- modals ---------------- */
+function renderModals(){
+  let html='';
+  if(state.uploadModal) html+=renderUploadModal();
+  if(state.docModal) html+=renderDocModal();
+  if(state.reqModal) html+=renderReqModal();
+  if(state.riskModal) html+=renderRiskModal();
+  if(state.reportModal) html+=renderReportModal();
+  if(state.checkoutPlan) html+=renderCheckoutModal();
+  return html;
+}
+function renderUploadModal(){
+  const m = state.uploadModal;
+  if(m.step<0){
+    return `<div class="modal-bg" id="modalBg"><div class="modal">
+      <div class="modal-head"><h3>Start new analysis</h3><button class="xbtn" id="closeModal">✕</button></div>
+      <div class="modal-body">
+        <div class="dropzone"><div class="big">📤</div>Drag & drop PDF, DOCX, XLSX or scanned images here<br><span style="font-size:11px;">or</span></div>
+        <button class="btn btn-primary" id="loadDemoFiles" style="width:100%;justify-content:center;">Load demo procurement files</button>
+      </div>
+    </div></div>`;
+  }
+  const steps = m.steps||[];
+  return `<div class="modal-bg"><div class="modal">
+    <div class="modal-head"><h3>Processing bid package</h3></div>
+    <div class="modal-body">
+      <div class="plist">
+        ${steps.map((s,i)=>`<div class="pitem ${i<m.step?'done':''} ${i===m.step?'active':''}">
+          <span class="dot">${i<m.step?'✓':i===m.step?'<span class="spin"></span>':''}</span>${s}
+        </div>`).join('')}
+      </div>
+    </div>
+  </div></div>`;
+}
+function renderDocModal(){
+  const sc = curScenario();
+  const d = sc.documents.find(d=>d.id===state.docModal.id);
+  const page = state.docModal.page;
+  const text = d.text[page] || 'No extracted text on this page.';
+  const hl = d.hl[page];
+  let shownHtml;
+  if(hl && text.indexOf(hl)>-1){
+    const idx = text.indexOf(hl);
+    shownHtml = esc(text.slice(0,idx)) + '<mark>' + esc(hl) + '</mark>' + esc(text.slice(idx+hl.length));
+  } else {
+    shownHtml = esc(text);
+  }
+  return `<div class="modal-bg" id="modalBg"><div class="modal wide">
+    <div class="modal-head"><h3>${esc(d.name)}</h3><button class="xbtn" id="closeModal">✕</button></div>
+    <div class="modal-body">
+      <div class="kv"><span class="k">Type</span><span class="v">${esc(d.type)}</span></div>
+      <div class="kv"><span class="k">Pages</span><span class="v">${d.pages}</span></div>
+      <div class="kv"><span class="k">Extraction confidence</span><span class="v">High</span></div>
+      <div class="pagebar">${Array.from({length:d.pages},(_,i)=>i+1).map(p=>`<button class="pagebtn ${p===page?'active':''}" data-doc="${d.id}" data-page="${p}">${p}</button>`).join('')}</div>
+      <div class="docpage">${shownHtml}</div>
+      <p class="section-sub" style="margin-top:10px;">Page ${page} of ${d.pages} · Source location tracked for every extracted field.</p>
+    </div>
+  </div></div>`;
+}
+function renderReqModal(){
+  const sc = curScenario();
+  const r = sc.requirements.find(r=>r.id===state.reqModal);
+  const d = sc.documents.find(d=>d.id===r.docId);
+  const es = effectiveStatus(sc,r); const meta=STATUS_META[es];
+  const rv = getReview(sc.id, r.id);
+  return `<div class="modal-bg" id="modalBg"><div class="modal">
+    <div class="modal-head"><h3>${esc(r.label)}</h3><button class="xbtn" id="closeModal">✕</button></div>
+    <div class="modal-body">
+      <span class="chip ${meta.chip}" style="margin-bottom:12px;"><span class="statdot" style="background:${meta.dot}"></span>${meta.label}</span>
+      <div class="kv"><span class="k">Requirement</span><span class="v">${esc(r.need)}</span></div>
+      <div class="kv"><span class="k">Source</span><span class="v" style="cursor:pointer;color:var(--accent);" data-opendoc="${d.id}" data-page="${r.page}">${esc(d.name)} · p.${r.page}</span></div>
+      <div class="kv"><span class="k">Rule</span><span class="v mono" style="font-size:11px;">${r.rule}</span></div>
+      <div class="kv"><span class="k">Confidence</span><span class="v">${r.confidence}%</span></div>
+      <hr class="hr">
+      <b style="font-size:12.5px;">Interpretation</b>
+      <p class="section-sub" style="margin-top:6px;">${esc(r.interp)}</p>
+      <p class="section-sub">${r.confidence<70?'This finding requires human verification because the supporting evidence is incomplete or ambiguous.':'Confidence is based on source quality, extraction reliability, evidence consistency and rule certainty.'}</p>
+      <hr class="hr">
+      <b style="font-size:12.5px;">Human review</b>
+      ${rv?`<div class="card" style="margin-top:10px;background:var(--panel-2);">
+          <div class="kv"><span class="k">AI recommendation</span><span class="v">${meta.label}</span></div>
+          <div class="kv"><span class="k">Human decision</span><span class="v">${rv.status==='confirmed'?'Confirmed':rv.status==='requested'?'Verification requested':'Overridden → Pass'}</span></div>
+          ${rv.note?`<div class="kv"><span class="k">Rationale</span><span class="v">${esc(rv.note)}</span></div>`:''}
+        </div>`
+      :`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-sm" data-review="confirmed">✓ Confirm</button>
+          <button class="btn btn-sm" data-review="requested">? Request Verification</button>
+          <button class="btn btn-sm" data-review="override">⇄ Override</button>
+        </div>
+        <div id="overrideBox" style="display:none;margin-top:10px;">
+          <label class="label">Why are you overriding this recommendation?</label>
+          <textarea class="textarea" id="overrideNote" placeholder="Explain your rationale…"></textarea>
+          <button class="btn btn-primary btn-sm" id="submitOverride" style="margin-top:8px;">Submit override</button>
+        </div>`}
+    </div>
+  </div></div>`;
+}
+function renderRiskModal(){
+  const sc = curScenario();
+  const r = sc.risks.find(r=>r.id===state.riskModal);
+  const req = sc.requirements.find(x=>x.id===r.reqId);
+  const d = sc.documents.find(d=>d.id===req.docId);
+  return `<div class="modal-bg" id="modalBg"><div class="modal">
+    <div class="modal-head"><h3>⚠ ${esc(r.title)}</h3><button class="xbtn" id="closeModal">✕</button></div>
+    <div class="modal-body">
+      <div class="kv"><span class="k">Why detected</span><span class="v" style="text-align:left;max-width:60%;">${esc(r.why)}</span></div>
+      <div class="kv"><span class="k">Supporting evidence</span><span class="v" style="cursor:pointer;color:var(--accent);" data-opendoc="${d.id}" data-page="${req.page}">${esc(d.name)}</span></div>
+      <div class="kv"><span class="k">Page</span><span class="v">${req.page}</span></div>
+      <div class="kv"><span class="k">Confidence</span><span class="v">${r.confidence}%</span></div>
+      <hr class="hr">
+      <b style="font-size:12.5px;">Recommended review</b>
+      <p class="section-sub" style="margin-top:6px;">${esc(r.rec)}</p>
+      <button class="btn btn-primary btn-sm" data-openreq="${req.id}" style="margin-top:6px;">Open linked requirement →</button>
+    </div>
+  </div></div>`;
+}
+function renderReportModal(){
+  const m = state.reportModal;
+  if(m.kind==='credits'){
+    return `<div class="modal-bg" id="modalBg"><div class="modal">
+      <div class="modal-head"><h3>AI Analysis Credits Exhausted</h3><button class="xbtn" id="closeModal">✕</button></div>
+      <div class="modal-body">
+        <p class="section-sub">You've used all analysis credits on the ${planName()} plan. Upgrade for more, or continue exploring this demo with a fresh set of demo credits.</p>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn" data-go="subscription" style="flex:1;justify-content:center;">View Plans</button>
+          <button class="btn btn-primary" id="continueDemoBtn" style="flex:1;justify-content:center;">Continue Demo</button>
+        </div>
+      </div>
+    </div></div>`;
+  }
+  const sc = curScenario();
+  if(m.kind==='replay'){
+    const r = m.reqId ? sc.requirements.find(x=>x.id===m.reqId) : sc.requirements[0];
+    const d = sc.documents.find(d=>d.id===r.docId);
+    const rv = getReview(sc.id, r.id);
+    const chain = [
+      ['Original Document', d.name+' — p.'+r.page],
+      ['Requirement', r.need],
+      ['Evidence', d.hl[r.page]||'Extracted text on page '+r.page],
+      ['Rule', r.rule],
+      ['AI Finding', STATUS_META[r.status].label],
+      ['Confidence', r.confidence+'%'],
+      ['Human Review', rv? (rv.status==='confirmed'?'Confirmed':rv.status==='requested'?'Verification requested':'Overridden') : 'Not yet reviewed'],
+      ['Final Outcome', rv? STATUS_META[effectiveStatus(sc,r)].label : 'Pending review'],
+    ];
+    return `<div class="modal-bg" id="modalBg"><div class="modal">
+      <div class="modal-head"><h3>Decision Replay</h3><button class="xbtn" id="closeModal">✕</button></div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="label">Requirement</label>
+          <select class="input" id="replaySelect">${sc.requirements.map(x=>`<option value="${x.id}" ${x.id===r.id?'selected':''}>${esc(x.label)}</option>`).join('')}</select>
+        </div>
+        ${chain.map(([k,v],i)=>`<div class="kv"><span class="k">${k}</span><span class="v" style="text-align:right;max-width:60%;">${esc(v)}</span></div>${i<chain.length-1?'<div style="text-align:center;color:var(--text-faint);font-size:11px;">↓</div>':''}`).join('')}
+      </div>
+    </div></div>`;
+  }
+  // full report
+  const reviewed = sc.requirements.map(r=>({r, rv:getReview(sc.id,r.id)}));
+  const missingDocs = sc.requirements.filter(r=>r.status!=='pass').map(r=>sc.documents.find(d=>d.id===r.docId).name);
+  return `<div class="modal-bg" id="modalBg"><div class="modal wide">
+    <div class="modal-head"><h3>Report — ${esc(sc.title)}</h3>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm ${m.format==='preview'||!m.format?'btn-primary':''}" data-fmt="preview">Preview</button>
+        <button class="btn btn-sm ${m.format==='json'?'btn-primary':''}" data-fmt="json">JSON</button>
+        <button class="btn btn-sm ${m.format==='csv'?'btn-primary':''}" data-fmt="csv">CSV</button>
+        <button class="btn btn-sm" id="printBtn">🖨 Print / Save PDF</button>
+        <button class="xbtn" id="closeModal">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="reportPrintArea">
+      ${(!m.format||m.format==='preview')?`
+        <h2 style="margin-top:0;">Executive Summary</h2>
+        <p class="section-sub">${esc(sc.summary)}</p>
+        <div class="grid g4" style="margin:14px 0;">
+          <div class="card"><div style="font-size:11px;color:var(--text-faint);">Compliance</div><div class="bignum" style="font-size:20px;">${displayedCompliance(sc)}%</div></div>
+          <div class="card"><div style="font-size:11px;color:var(--text-faint);">Risk</div><div class="bignum" style="font-size:20px;">${sc.riskLevel}</div></div>
+          <div class="card"><div style="font-size:11px;color:var(--text-faint);">Flagged</div><div class="bignum" style="font-size:20px;">${sc.requirements.filter(r=>r.status!=='pass').length}</div></div>
+          <div class="card"><div style="font-size:11px;color:var(--text-faint);">Reviewed</div><div class="bignum" style="font-size:20px;">${reviewed.filter(x=>x.rv).length}</div></div>
+        </div>
+        <h3>Compliance Matrix</h3>
+        <table><thead><tr><th>Requirement</th><th>Result</th><th>Confidence</th><th>Human Decision</th></tr></thead><tbody>
+        ${reviewed.map(({r,rv})=>`<tr><td>${esc(r.label)}</td><td><span class="chip ${STATUS_META[effectiveStatus(sc,r)].chip}">${STATUS_META[effectiveStatus(sc,r)].label}</span></td><td>${r.confidence}%</td><td>${rv?(rv.status==='confirmed'?'Confirmed':rv.status==='requested'?'Verification requested':'Override — '+(rv.note||'no rationale given')):'Pending'}</td></tr>`).join('')}
+        </tbody></table>
+        <h3>Risks</h3>
+        ${sc.risks.map(r=>`<p><b>${esc(r.title)}</b> (${r.confidence}%) — ${esc(r.rec)}</p>`).join('')}
+        <h3>Missing / Flagged Documents</h3>
+        <p class="section-sub">${missingDocs.length?missingDocs.join(', '):'None'}</p>
+        <h3>Audit Trail (recent)</h3>
+        ${state.auditLog.slice(0,8).map(e=>`<div class="audit-row"><div class="time">${fmtTime(e.ts)}</div><div class="dsc"><b>${esc(e.action)}</b> — ${esc(e.detail||'')}</div></div>`).join('')||'<p class="section-sub">No actions recorded yet.</p>'}
+      `:m.format==='json'?`<pre class="mono" style="white-space:pre-wrap;font-size:11.5px;background:var(--panel-2);padding:14px;border-radius:9px;">${esc(JSON.stringify(buildReportObject(sc), null, 2))}</pre>`
+      :`<pre class="mono" style="white-space:pre-wrap;font-size:11.5px;background:var(--panel-2);padding:14px;border-radius:9px;">${esc(buildReportCSV(sc))}</pre>`}
+    </div>
+  </div></div>`;
+}
+function buildReportObject(sc){
+  return {
+    procurement: sc.procId, title: sc.title, sector: sc.sector,
+    compliance: displayedCompliance(sc), riskLevel: sc.riskLevel,
+    requirements: sc.requirements.map(r=>({id:r.id, label:r.label, need:r.need, status:effectiveStatus(sc,r), confidence:r.confidence, review:getReview(sc.id,r.id)||null})),
+    risks: sc.risks, generatedAt: new Date().toISOString(),
+  };
+}
+function buildReportCSV(sc){
+  const rows=[['Requirement','Need','Status','Confidence','HumanDecision']];
+  sc.requirements.forEach(r=>{ const rv=getReview(sc.id,r.id); rows.push([r.label,r.need,effectiveStatus(sc,r),r.confidence+'%', rv?rv.status:'pending']); });
+  return rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+}
+function renderCheckoutModal(){
+  const plan = PLANS.find(p=>p.id===state.checkoutPlan);
+  return `<div class="modal-bg" id="modalBg"><div class="modal">
+    <div class="modal-head"><h3>DEMO CHECKOUT</h3><button class="xbtn" id="closeModal">✕</button></div>
+    <div class="modal-body">
+      <p class="section-sub">This is a simulated checkout for the prototype — no card details are collected or transmitted.</p>
+      <div class="card" style="background:var(--panel-2);margin-bottom:14px;">
+        <div class="kv"><span class="k">Plan</span><span class="v">${plan.name}</span></div>
+        <div class="kv"><span class="k">Price</span><span class="v">${plan.price}</span></div>
+      </div>
+      <div class="field"><label class="label">Cardholder name (demo only)</label><input class="input" placeholder="Not stored or transmitted"></div>
+      <div class="field"><label class="label">Card number (demo only)</label><input class="input" placeholder="•••• •••• •••• ••••" maxlength="19"></div>
+      <button class="btn btn-primary" id="confirmCheckout" style="width:100%;justify-content:center;">Confirm demo upgrade</button>
+    </div>
+  </div></div>`;
+}
+
+/* ---------------- events ---------------- */
+function wireEvents(){
+  const app = document.getElementById('app');
+  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>go(el.dataset.go));
+  app.querySelectorAll('[data-loadsector]').forEach(el=>el.onclick=()=>loadScenario(el.dataset.loadsector));
+  app.querySelectorAll('[data-sector]').forEach(el=>el.onclick=()=>loadScenario(el.dataset.sector));
+  app.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>openTab(el.dataset.tab));
+  const tryBtn=document.getElementById('tryDemoBtn'); if(tryBtn) tryBtn.onclick=tryDemo;
+  const startBtn=document.getElementById('startNewBtn'); if(startBtn) startBtn.onclick=()=>{ if(!state.route.sector) loadScenario('it'); startUpload(); };
+  const notifBtn=document.getElementById('notifBtn'); if(notifBtn) notifBtn.onclick=(e)=>{ e.stopPropagation(); state.notifOpen=!state.notifOpen; render(); };
+  const themeBtn=document.getElementById('themeBtn'); if(themeBtn) themeBtn.onclick=()=>{
+    const html=document.documentElement; const cur=html.getAttribute('data-theme');
+    html.setAttribute('data-theme', cur==='dark'?'light':'dark'); render();
+  };
+  const resetBtn=document.getElementById('resetBtn'); if(resetBtn) resetBtn.onclick=resetDemo;
+  const clearNotif=document.getElementById('clearNotif'); if(clearNotif) clearNotif.onclick=(e)=>{ e.stopPropagation(); state.notifications=[]; render(); };
+  app.querySelectorAll('[data-notif]').forEach(el=>el.onclick=()=>{
+    const n = state.notifications.find(n=>n.id===el.dataset.notif); if(n){ n.read=true; state.notifOpen=false; if(n.target){ go('workspace', n.target.sector, n.target.tab); } else render(); }
+  });
+  const gsearch=document.getElementById('globalSearch'); if(gsearch){ gsearch.oninput=(e)=>{ state.search=e.target.value; render(); const el=document.getElementById('globalSearch'); if(el){el.focus(); el.setSelectionRange(el.value.length,el.value.length);} }; }
+
+  app.querySelectorAll('[data-upgrade]').forEach(el=>el.onclick=()=>upgradePlan(el.dataset.upgrade));
+  const confirmCk=document.getElementById('confirmCheckout'); if(confirmCk) confirmCk.onclick=confirmCheckout;
+
+  const analyzeBtn=document.getElementById('analyzeBtn'); if(analyzeBtn) analyzeBtn.onclick=analyzeNow;
+  const tabMatrix=document.getElementById('tab-matrix'); if(tabMatrix) tabMatrix.onclick=()=>openTab('matrix');
+  app.querySelectorAll('[data-stage]').forEach(el=>el.onclick=()=>{ const sc=curScenario(); document.getElementById('stageDetail').innerHTML = renderStageDetail(sc, +el.dataset.stage); });
+
+  app.querySelectorAll('[data-opendoc]').forEach(el=>el.onclick=()=>{ state.docModal={id:el.dataset.opendoc, page:+(el.dataset.page||1)}; render(); });
+  app.querySelectorAll('[data-openreq]').forEach(el=>el.onclick=()=>{ state.riskModal=null; state.reqModal=el.dataset.openreq; render(); });
+  app.querySelectorAll('[data-openrisk]').forEach(el=>el.onclick=()=>{ state.reqModal=null; state.riskModal=el.dataset.openrisk; render(); });
+  app.querySelectorAll('[data-doc][data-page]').forEach(el=>el.onclick=()=>{ state.docModal={id:el.dataset.doc, page:+el.dataset.page}; render(); });
+  app.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>{ state.matrixFilter=el.dataset.filter; render(); });
+  app.querySelectorAll('[data-sim]').forEach(el=>el.onclick=()=>toggleSim(curScenario(), el.dataset.sim));
+
+  app.querySelectorAll('[data-review]').forEach(el=>el.onclick=()=>{
+    const kind = el.dataset.review;
+    if(kind==='override'){ document.getElementById('overrideBox').style.display='block'; return; }
+    setReview(curScenario(), curReqFromModal(), kind);
+  });
+  const subOv=document.getElementById('submitOverride'); if(subOv) subOv.onclick=()=>{
+    const note = document.getElementById('overrideNote').value.trim();
+    if(!note){ toast('Rationale required','Please explain why you are overriding this recommendation.'); return; }
+    setReview(curScenario(), curReqFromModal(), 'override', note);
+  };
+
+  const genRep=document.getElementById('genReportBtn'); if(genRep) genRep.onclick=()=>{
+    state.reportModal={kind:'report', format:'preview'};
+    log('Report generated', curScenario().title);
+    notify('Report generated successfully', curScenario().title, {sector:curScenario().id, tab:'reports'});
+    saveState(); render();
+  };
+  app.querySelectorAll('[data-fmt]').forEach(el=>el.onclick=()=>{ state.reportModal.format=el.dataset.fmt; render(); });
+  const printBtn=document.getElementById('printBtn'); if(printBtn) printBtn.onclick=()=>window.print();
+  const replayBtn=document.getElementById('replayBtn'); if(replayBtn) replayBtn.onclick=()=>{ state.reportModal={kind:'replay', reqId:curScenario().requirements[0].id}; render(); };
+  const replaySelect=document.getElementById('replaySelect'); if(replaySelect) replaySelect.onchange=(e)=>{ state.reportModal={kind:'replay', reqId:e.target.value}; render(); };
+
+  const closeBtn=document.getElementById('closeModal'); if(closeBtn) closeBtn.onclick=closeAllModals;
+  const bg=document.getElementById('modalBg'); if(bg) bg.addEventListener('click',(e)=>{ if(e.target.id==='modalBg') closeAllModals(); });
+
+  const loadDemoFiles=document.getElementById('loadDemoFiles'); if(loadDemoFiles) loadDemoFiles.onclick=beginUploadSequence;
+  const continueDemoBtn=document.getElementById('continueDemoBtn'); if(continueDemoBtn) continueDemoBtn.onclick=continueDemoCredits;
+
+  const chatSend=document.getElementById('chatSend'); if(chatSend) chatSend.onclick=()=>{ const inp=document.getElementById('chatInput'); sendChat(curScenario(), inp.value); inp.value=''; };
+  const chatInput=document.getElementById('chatInput'); if(chatInput) chatInput.onkeydown=(e)=>{ if(e.key==='Enter'){ sendChat(curScenario(), chatInput.value); chatInput.value=''; } };
+  app.querySelectorAll('[data-quick]').forEach(el=>el.onclick=()=>sendChat(curScenario(), el.dataset.quick));
+  const micBtn=document.getElementById('micBtn'); if(micBtn) micBtn.onclick=startVoice;
+
+  document.addEventListener('click', closeDropdownOnce, {once:true});
+}
+let lastReqModalId=null;
+function curReqFromModal(){ return curScenario().requirements.find(r=>r.id===state.reqModal); }
+function closeAllModals(){ state.docModal=null; state.riskModal=null; state.reqModal=null; state.reportModal=null; state.checkoutPlan=null; if(state.uploadModal && !state.uploadModal.running) state.uploadModal=null; render(); }
+function closeDropdownOnce(){ if(state.notifOpen){ state.notifOpen=false; render(); } }
+
+/* ---------------- keyboard shortcuts ---------------- */
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape'){ closeAllModals(); }
+  if((e.key==='/'||e.key==='k') && (e.metaKey||e.ctrlKey||e.key==='/')){
+    if(document.activeElement && document.activeElement.id==='globalSearch') return;
+    const el=document.getElementById('globalSearch'); if(el && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){ e.preventDefault(); el.focus(); }
+  }
+});
+
+/* ---------------- init ---------------- */
+(function init(){
+  // system theme respected by default via CSS; data-theme only set on manual override, persisted
+  render();
+})();
+</script>
+</body>
+</html>
